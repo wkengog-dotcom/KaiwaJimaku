@@ -348,7 +348,7 @@ dialog h2{font-size:1.4rem}
   <div id="sample" role="status" hidden><span>あいう</span><small id="sampleInfo"></small></div>
  </main>
  <div id="inputOptions">
- <button type="button" id="reconnect" hidden><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>再接続</button>
+ <button type="button" id="reconnect" hidden><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg><span id="retryLabel">再接続</span></button>
  <button type="button" id="keyboardMode" hidden>キーボード音声入力</button>
  </div>
  <footer id="foot">
@@ -428,6 +428,9 @@ dialog h2{font-size:1.4rem}
   <h3>しばらく話さないとき</h3>
   <p>この画面を開いたままにしてください。「待機中」は声を待っています。無音で認識が切れると自動で再開を試みます。「再開中」の短い間は、声を拾えないことがあります。</p>
   <p><b>「消灯防止中」</b>の表示がないときは自動で画面が消えることがあります。充電や省電力設定を確認してください。ほかの画面に移ると聞き取りを中断し、戻ると再開を試みます。画面ロック中や通話中の動作は保証されません。</p>
+  <h3>iPhoneで途中から字幕が出ないとき</h3>
+  <p>「再接続」で一言ずつ認識する方式に切り替えます。次の聞き取りは自動で始まります。切り替え中は声を拾えないことがあります。</p>
+  <p>「字幕待ち」は無音でも表示されます。聞き取りは続くので、そのまま話してください。話しても変わらない場合は「一度停止」→「聞き取りを再開」を押します。履歴は残ります。</p>
   <h3>iPhoneで履歴を編集したあと</h3>
   <p>履歴の編集を終えても、聞き取り中の音声認識はそのまま使います。停止していた場合は「開始」を押してください。字幕が変わらない場合は「再接続」か「キーボード音声入力」を選べます。</p>
   <h3>iPhoneのキーボードで話す</h3>
@@ -524,7 +527,7 @@ const labels={
 };
 function setMode(next){
  mode=next;
- const [word,icon]=returning&&next==='wait'?['入力確認中','mic']:labels[next];
+ const [word,icon]=late&&(next==='wait'||next==='hearing')?['字幕待ち','mic']:returning&&next==='wait'?['入力確認中','mic']:labels[next];
  if($('status').textContent!==word) $('status').textContent=word;
  $('state').dataset.mode=next==='offline'?'retry':next;
  $('stateIcon').setAttribute('href','#i-'+icon);
@@ -840,6 +843,7 @@ function paint(){
     !want?['「開始」を押して','話してください','初回はマイクの使用を','「許可」してください。']:
     preparing?[mode==='retry'?'聞き取りを再開中':'マイクを準備中','',mode==='retry'?'操作は不要です。':'確認が出たら「許可」を押してください。']:
     mode==='hearing'?['聞き取り中です','','話した言葉をここに表示します。']:
+    late?['字幕が','届いていません',shortMode?'話しても出ないときは「一度停止」を押してください。':'話しても出ないときは「再接続」を押してください。']:
     returning?['一言','話してください','字幕が出るか確認しています。']:
     ['そのまま','話してください','話した言葉をここに表示します。'];
   if($('introTitle').dataset.text!==t.join('|')){
@@ -861,8 +865,10 @@ function diagnostics(){
  $('diag').textContent='音声認識機能　'+(SR?'あり':'なし')+'　／　'+$('status').textContent+
  '\n消灯防止　'+(want?wakeInfo:'オフ')+
  '\n開始から　'+Math.floor(secs/60)+'分'+secs%60+'秒　／　再試行 '+Math.max(0,runs-1)+'回'+
+ (ios?'\n方式　'+(shortMode?'一言ずつ':'連続')+'　／　今回の通知　'+(active?.pendingSpeech!=null?'発話あり・結果待ち':active?.result?'字幕あり':active?.hasAudio?'音声入力開始':active?.started?'認識開始':'なし')+
+ '\n最後の字幕　'+(lastTextAt==null?'なし':Math.max(0,Math.floor((Date.now()-lastTextAt)/1000))+'秒前'):'')+
  (lastReason?'\n直近の中断　'+lastReason:'')+
- '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.5';
+ '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.6';
 }
 function help(){
  hideSample();diagnostics();
@@ -922,13 +928,19 @@ async function claimWake(){
  }
 }
 // iOSではフォアグラウンドに戻った直後の認識サービス起動と音声入力開始を区別する。
+let shortMode=false,late=false,lastTextAt=null;
+function changeEngine(reason){
+ shortMode=true;
+ reattach(reason,true);
+}
 let returning=false, restartAfter=0, blurredAt=null, refreshDone=false, audioSeen=false;
 let inputCheckFrom=null,hasLaunched=false,editHelp=false,returnHelp=false,editTimer=0;
 const dict=$('dictation'),dictText=$('dictText');
 let typedAt=null;
 function updateOptions(){
  const ready=ios&&want&&active?.started&&!active.ending&&visible()&&(mode==='wait'||mode==='hearing');
- const offer=ready&&(editHelp||returnHelp);
+ const offer=ready&&(editHelp||returnHelp||late);
+ $('retryLabel').textContent=shortMode&&late?'一度停止':'再接続';
  $('reconnect').hidden=!offer;
  $('keyboardMode').hidden=!(offer||(ios&&!want&&!active&&!blocked&&(hasLaunched||problem&&!problem.fatal)));
  if(dict.open)dictState();
@@ -969,7 +981,7 @@ $('dictSave').addEventListener('click',()=>{
  problem=null;closeDictation();caption();display('idle');
 });
 function clearReturn(){
- returning=false;restartAfter=0;blurredAt=null;refreshDone=false;inputCheckFrom=null;
+ late=false;returning=false;restartAfter=0;blurredAt=null;refreshDone=false;inputCheckFrom=null;
  clearTimeout(editTimer);editTimer=0;editHelp=false;returnHelp=false;updateOptions();
 }
 function beginReturn(reason){
@@ -979,18 +991,21 @@ function beginReturn(reason){
 function reattach(reason,manual=false){
  if(!ios||!canListen())return;
  beginReturn(reason);
- if(manual){refreshDone=true;restartAfter=Date.now()+450;failures=0;}
+ if(manual){refreshDone=true;restartAfter=Date.now()+1000;failures=0;}
  display('retry');
  if(active)interrupt('refresh');else arm('retry');
 }
 $('reconnect').addEventListener('click',()=>{
- if(ios&&(editHelp||returnHelp)&&canListen())reattach('マイクの再接続',true);
+ if(!ios||!canListen()||$('reconnect').hidden)return;
+ if(shortMode&&late){
+  stopAll({title:'いったん停止しました',message:'「聞き取りを再開」を押してください。字幕が出ない場合はキーボード音声入力も使えます。'});
+ }else changeEngine('一言ずつ認識する方式に変更');
 });
 function checkReturn(s){
  if(!returning||!inSession(s)||s.result)return;
  returnHelp=true;updateOptions();
  // 入力開始が確認できた場合も、復帰直後だけ認識が沈黙するケースに備えて一度だけ更新する。
- if(!refreshDone){
+ if(!refreshDone&&!shortMode){
   s.returnTimer=setTimeout(()=>{
    if(!returning||!inSession(s)||s.result||refreshDone)return;
    if(Date.now()-s.activity<3500){checkReturn(s);return;}
@@ -1068,6 +1083,8 @@ function ingest(s,e){
   s.overlap=true;
  }else s.overlap=false;
  if(draft||fresh){
+  lastTextAt=Date.now();s.pendingSpeech=draft?lastTextAt:null;
+  if(late){late=false;display('hearing');}
   s.result=true;failures=0;clearTimeout(editTimer);editTimer=0;
   if(editHelp){editHelp=false;updateOptions();}
   if(returning){clearTimeout(s.returnTimer);clearReturn();}
@@ -1099,7 +1116,7 @@ function expectEnd(s,immediate){
   // バックグラウンド中の中断が完了しなければ、通常終了も要求する。endを受けるまでは起動しない。
   s.stopTimer=setTimeout(()=>{if(active===s&&s.ending)try{s.r.stop();}catch(e){}},1500);
  }
- if(ios&&immediate&&s.started&&s.forced==='stop'&&visible()&&!s.error){
+ if(ios&&immediate&&s.started&&(s.forced==='stop'||(s.forced==='refresh'&&shortMode))&&visible()&&!s.error){
   // 明示的な停止では通常終了を優先し、応答がない場合だけ中断する。
   s.endTimer=setTimeout(()=>abortSession(s),1200);
   try{s.r.stop();}catch(e){abortSession(s);}
@@ -1160,7 +1177,7 @@ function ended(s){
  if(!visible()){display('hidden');return;}
  if(offline){display('offline');return;}
  if(s.forced==='suspend'||s.forced==='refresh'){
-  if(returning)restartAfter=Math.max(restartAfter,Date.now()+450);
+  if(returning)restartAfter=Math.max(restartAfter,Date.now()+(shortMode?900:450));
   arm('retry');return;
  }
  const life=Date.now()-s.began;
@@ -1176,7 +1193,7 @@ function launch(){
  if(!canListen()||active||nextStart)return;
  let rec;
  try{
-  rec=new SR();rec.lang='ja-JP';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec=new SR();rec.lang='ja-JP';rec.continuous=!shortMode;rec.interimResults=true;rec.maxAlternatives=1;
  }catch(e){stopAll(fault('service-not-allowed'));return;}
  const s={r:rec,began:Date.now(),started:false,ending:false,activity:Date.now(),next:0,finalAt:0,error:'',forced:'',result:false,gotFinal:false};
  active=s;runs++;hasLaunched=true;
@@ -1184,8 +1201,8 @@ function launch(){
   // 以前にaudiostartを通知した端末では、復帰時もそれを待つ。発話・認識結果でも確認できる。
   if(!returning||!audioSeen||s.ending)listening(s);
  };
- rec.onaudiostart=()=>{if(inSession(s))audioSeen=true;listening(s);};
- rec.onspeechstart=()=>{if(inSession(s)&&!draft)s.turnStart??=Date.now();hearing(s);};
+ rec.onaudiostart=()=>{if(inSession(s)){audioSeen=true;s.hasAudio=true;}listening(s);};
+ rec.onspeechstart=()=>{if(inSession(s)){s.pendingSpeech??=Date.now();if(!draft)s.turnStart??=Date.now();}hearing(s);};
  rec.onspeechend=()=>speechDone(s);
  rec.onresult=e=>ingest(s,e);
  rec.onnomatch=()=>{if(inSession(s)){s.activity=Date.now();speechDone(s);}};
@@ -1230,6 +1247,15 @@ function tick(){
   reattach('スリープから復帰');return;
  }
  if(!s.started)return;
+ // 発話開始の通知後に新しい字幕が来ない場合だけ一度、自動で方式を変更する。
+ if(ios&&!historyView.open&&!dict.open&&!editor.open){
+  const stalled=s.pendingSpeech!=null&&now-s.pendingSpeech>=12000;
+  if(stalled&&!shortMode){changeEngine('発話後に字幕が届かず方式を変更');return;}
+  if(!late&&(stalled||(returning&&inputCheckFrom!=null&&now-inputCheckFrom>=12000)||
+    (!returning&&now-(lastTextAt??since)>=20000))){
+   late=true;display(mode);
+  }
+ }
  // 復帰イベントが届かないスリープや、認識が無反応になった場合にも終了を確認してから更新。
  if(gap>13000 || now-s.activity>90000 || (now-s.began>900000&&now-s.activity>4800)){
   lastReason=gap>13000?'スリープから復帰':'長時間の待機';
@@ -1241,7 +1267,7 @@ function start(){
  if(problem?.fatal){help();return;}
  const retrying=!!problem;
  hideSample();
- if(!retrying)resetText();
+ if(!retrying){resetText();shortMode=false;lastTextAt=null;}
  problem=null;failures=0;runs=0;lastReason='';duration=0;
  since=lastTick=Date.now();want=true;offline=!online();
  if(ios&&hasLaunched){
