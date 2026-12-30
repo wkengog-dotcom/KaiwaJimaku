@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" id="themeColor">
+<meta name="apple-mobile-web-app-title" content="会話字幕">
+<meta name="application-name" content="会話字幕">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="会話をその場で大きな日本語の字幕にします。文字の大きさや白黒の配色を選べます。">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>会話字幕</title>
+<style>
+:root{
+ color-scheme:light;--bg:#fff;--ink:#000;--text:#13223a;--soft:#43536b;--line:#d6dfea;--pale:#f2f6fb;
+ --blue:#0b55d0;--accent:#1057c8;--tint:#eaf2ff;--stop:#be252c;--good:#006044;--mint:#dcf7ec;
+ --warn:#854403;--cream:#fff1d8;--danger:#a71c23;--pink:#ffebeb;
+ --gutter:clamp(14px,3.8vw,42px);--size:clamp(36px,11.6vw,68px);
+ font-family:"Meiryo UI",Meiryo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#000;--ink:#fff;--text:#f5f9ff;--soft:#c3ccdb;--line:#465369;--pale:#18212e;--accent:#9cc7ff;--tint:#112b4e;--blue:#145cce;--stop:#bd262c;--good:#93f9d5;--mint:#053b2d;--warn:#ffd18d;--cream:#422908;--danger:#ffadb1;--pink:#450e18}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden}
+button{font:inherit;cursor:pointer;background:var(--bg);color:var(--text);border:0;padding:0;display:flex;align-items:center;justify-content:center;gap:.42em;min-height:44px;touch-action:manipulation;font-weight:700;white-space:nowrap;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:focus-visible, [tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.46;cursor:default}
+button:not(:disabled):active{filter:brightness(.87)}
+svg{display:block;flex:none}
+.icon{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app{height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;gap:12px;min-height:62px;padding:6px var(--gutter);border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.22rem,4.8vw,1.57rem);display:flex;align-items:center;gap:9px;letter-spacing:.03em;margin-right:auto}
+.mark{color:var(--accent);width:1.28em;height:1.28em}
+#state{display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:7px;font-size:clamp(1rem,3.6vw,1.17rem);font-weight:700;padding:6px 13px;border-radius:100px;color:var(--soft);background:var(--pale);line-height:1.43}
+#state .icon{width:1.05em;height:1.05em}
+#state[data-mode="wait"]{background:var(--tint);color:var(--accent)}
+#state[data-mode="hearing"]{background:var(--mint);color:var(--good)}
+#state[data-mode="prepare"],#state[data-mode="retry"]{background:var(--cream);color:var(--warn)}
+#state[data-mode="error"]{background:var(--pink);color:var(--danger)}
+#help{min-width:44px;color:var(--soft);border-radius:10px;font-size:1rem}
+#help .icon{width:26px;height:26px;stroke-width:1.85}
+#wake{display:flex;gap:5px;align-items:center;font-weight:700;font-size:.95rem;margin-left:auto;color:var(--soft);line-height:1.26}
+#wake[data-warn="1"]{color:var(--warn)}
+#wake .icon{width:20px;height:20px}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#intro{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:0;overflow:auto;text-align:center;padding:10px var(--gutter)}
+#illustration{width:clamp(130px,39vw,202px);height:auto;max-height:26vh;max-height:26dvh;margin-bottom:clamp(15px,3.1vh,36px)}
+#introTitle{font-size:clamp(1.7rem,min(8.8vw,5.3vh),3rem);color:var(--text);font-weight:700;line-height:1.48;letter-spacing:.018em;text-wrap:balance}
+#introSub{color:var(--soft);font-size:clamp(1rem,3.6vw,1.22rem);line-height:1.6;margin-top:14px;text-wrap:balance}
+#introSub span{display:inline-block}
+#sample{position:absolute;inset:0;background:var(--bg);color:var(--ink);display:flex;justify-content:center;align-items:center;flex-direction:column;gap:8px;font-size:var(--size);font-weight:700}
+#sample small{font-size:1.1rem;color:var(--soft)}
+#notice{padding:12px var(--gutter);background:var(--cream);color:var(--warn);font-weight:700;font-size:clamp(1.1rem,4.8vw,1.45rem);line-height:1.55;max-height:49%;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}
+#notice[data-error="1"]{background:var(--pink);color:var(--danger)}
+#stage[data-empty="1"] #notice{margin:auto 0;background:var(--bg);max-height:100%;text-align:center;font-size:clamp(1.22rem,5vw,1.75rem);text-wrap:balance}
+#stage[data-empty="1"] #notice strong{font-size:1.32em;display:block;color:var(--ink);margin-bottom:.5em}
+#notice strong{margin-right:.45em}
+#captions{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--gutter);color:var(--ink);position:relative}
+#past{flex:none;padding:10px 0 12px;max-height:27%;min-height:0;border-bottom:2px solid var(--line);display:flex;align-items:flex-start;gap:13px}
+#past span{flex:none;font-size:1rem;font-weight:700;line-height:1.7;border-radius:6px;color:var(--soft);background:var(--pale);padding:1px 8px;margin-top:4px}
+#previous,#current{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-wrap:anywhere;line-break:strict;word-break:normal;white-space:pre-wrap;scrollbar-width:thin;min-height:0}
+#previous{font-size:clamp(22px,calc(var(--size) * .58),56px);color:var(--soft);line-height:1.43;font-weight:600;min-width:0;align-self:stretch;flex:1;padding:2px 0 3px}
+#current{flex:1;padding:clamp(7px,1.9vh,22px) 0 6px;font-size:var(--size);line-height:1.36;font-weight:700;letter-spacing:.006em}
+#current .group{display:inline-block;max-width:100%;vertical-align:top;overflow-wrap:anywhere}#current[data-draft="1"]::after{content:"";display:inline-block;width:.076em;height:.86em;vertical-align:-.04em;background:var(--accent);margin-left:.015em;margin-right:-.1em;border-radius:4px}
+#foot{flex:none;padding:0 var(--gutter) max(14px,1.9vh)}
+#privacy{display:flex;justify-content:center;align-items:flex-start;max-width:710px;margin:0 auto clamp(14px,2.8vh,26px);gap:8px;font-size:clamp(.91rem,3.3vw,1rem);line-height:1.58;color:var(--soft);text-wrap:balance}
+#privacy .icon{color:var(--accent);margin-top:.1em}
+#privacy span{display:inline-block}
+#panel{display:flex;max-width:920px;align-items:stretch;gap:12px;margin:auto;flex-direction:column}
+#options{display:flex;align-items:stretch;gap:10px}
+#options button{font-size:clamp(1rem,4.25vw,1.2rem);min-height:56px;gap:.34em;border-radius:13px;flex:1;color:var(--text);background:var(--bg);border:1.5px solid #aebdd1}
+:root[data-theme="dark"] #options button{border-color:#66758b}
+#options .icon{width:1.24em;height:1.24em;stroke-width:2.25}
+#options #invert{flex:1.18}
+#options #erase{flex:.9}
+#action{background:var(--blue);color:#fff;min-height:clamp(72px,10vh,94px);font-size:clamp(1.8rem,7vw,2.12rem);border-radius:16px;letter-spacing:.055em;line-height:1.25;gap:12px}
+#action .icon{width:1.15em;height:1.15em}
+#action[data-action="stop"]{background:var(--stop)}
+#action[data-action="resume"],#action[data-action="reload"]{font-size:clamp(1.3rem,6.1vw,1.77rem);letter-spacing:0}
+#action:disabled{opacity:1;background:var(--pale);color:var(--soft)}
+@media(hover:hover){#options button:enabled:hover,#help:hover,#close:hover{background:var(--tint)}#action:enabled:hover{filter:brightness(.92)}}
+dialog{color:var(--text);background:var(--bg);border:none;max-width:min(94vw,635px);width:100%;max-height:87vh;max-height:87dvh;padding:0;border-radius:18px;box-shadow:0 12px 50px #0002;overscroll-behavior:contain}
+dialog::backdrop{background:#09162785}
+dialog header{position:sticky;top:0;background:var(--bg);padding:6px 16px 6px 21px;justify-content:space-between}
+dialog h2{font-size:1.4rem}
+#close{color:var(--accent);padding:0 9px;border-radius:8px;font-size:1.12rem}
+.guide{padding:2px 21px 22px;font-size:1.04rem;line-height:1.65;overflow-wrap:anywhere}
+.guide h3{font-size:1.16rem;margin:16px 0 4px}
+.guide p+p{margin-top:8px}
+.guide b{color:var(--accent)}
+#diag{background:var(--pale);padding:12px;border-radius:10px;margin:16px 0 0;font-size:1rem;white-space:pre-line}
+#note{margin-top:12px;color:var(--danger)}
+@media(max-width:600px){
+ header{gap:7px;min-height:56px;padding-block:5px}
+ #help{margin-right:-6px}#help span{display:none}
+ #options{gap:7px}#panel{gap:10px}
+ #options button{border-radius:11px}
+ #options:has(#erase:not([hidden])) button{gap:3px;font-size:clamp(.9rem,3.72vw,1.08rem)}
+ #past{gap:8px}#past span{font-size:.89rem;padding:2px 6px}
+ #introSub{font-size:clamp(1rem,4.3vw,1.14rem)}
+ #wake{font-size:clamp(.81rem,3.65vw,1rem)}
+}
+@media(max-width:370px){
+ #options{gap:5px}#options button{font-size:.94rem;gap:.2em}
+ #state{font-size:.94rem;padding:6px 8px;gap:5px}
+ #wake .icon,#options #erase svg{display:none}
+ #introSub{font-size:.95rem}#privacy{font-size:.88rem}
+}
+@media(max-width:330px){
+ #options:has(#erase:not([hidden])) button{flex-direction:column;font-size:.88rem}
+ #state{font-size:.88rem}h1{font-size:1.1rem}header{gap:4px}
+}
+@media(min-width:740px), (orientation:landscape) and (min-width:500px){
+ #panel{flex-direction:row;gap:clamp(10px,2vw,20px)}
+ #options{flex:1.6}#options button{min-height:60px}
+ #action{flex:1;min-height:clamp(62px,9vh,82px);font-size:1.8rem;border-radius:14px}
+ #action[data-action="resume"],#action[data-action="reload"]{font-size:clamp(1.15rem,2.6vw,1.55rem)}
+ #introSub span{display:inline}
+ #privacy{max-width:none}
+ #privacy br{display:none}
+}
+@media(max-height:690px){
+ #illustration{max-height:18vh;margin-bottom:12px}
+ #introSub{margin-top:9px}#intro{padding-block:3px}
+ #foot{padding-bottom:9px}#privacy{margin-bottom:10px;line-height:1.43}
+ #options button{min-height:49px}#panel{gap:8px}
+ #action{min-height:62px}#past{padding:5px 0}
+}
+@media(orientation:landscape) and (max-height:560px), (max-height:450px){
+ :root{--gutter:clamp(9px,2.2vw,22px)}
+ header{min-height:46px;padding-block:1px}
+ h1{font-size:1.22rem}#state{font-size:1rem;padding:4px 11px}
+ #intro{flex-direction:row;gap:clamp(12px,3.4vw,34px)}
+ #illustration{max-height:32dvh;width:clamp(80px,16vw,153px);margin:0}
+ #introTitle{font-size:clamp(1.32rem,4.3vw,2.38rem);line-height:1.29}
+ #introTitle br{display:none}#introSub{margin-top:8px;font-size:1rem}
+ #privacy{margin-bottom:7px;font-size:.875rem;line-height:1.35}
+ #foot{padding-bottom:6px}
+ #action,#options button{min-height:50px;border-radius:10px}
+ #action{font-size:1.45rem;gap:6px}
+ #options{gap:6px}#options button{font-size:clamp(.93rem,2.2vw,1.1rem);gap:.25em}
+ #past{max-height:29%;padding:3px 0 4px;border-width:1px}
+ #past span{font-size:.91rem;margin-top:0}
+ #previous{font-size:clamp(20px,calc(var(--size) * .51),30px);line-height:1.31}
+ #current{line-height:1.24;padding:4px 0}
+ #notice{padding-block:5px;line-height:1.37;font-size:1rem}
+ #stage[data-empty="1"] #notice{font-size:1.12rem}
+ #stage[data-empty="1"] #notice strong{margin-bottom:.1em}
+}
+@media(max-width:720px) and (orientation:landscape){
+ #options #erase .icon,#action[data-action="resume"] svg,#action[data-action="reload"] svg{display:none}
+ #options{flex:1.9}#options button{font-size:.93rem}
+ #options:has(#erase:not([hidden])) button{font-size:.87rem}
+ #introTitle{font-size:clamp(1.25rem,4vw,1.85rem)}#privacy{font-size:.82rem}
+}
+@media(max-height:325px){#illustration{display:none}#introSub{font-size:.91rem;margin-top:4px}#introTitle{font-size:1.45rem}#help span{display:none}}
+@media(max-height:360px) and (max-width:499px){#app{overflow:auto}#stage{min-height:125px}#introSub{display:none}}
+@media(max-height:535px) and (orientation:portrait){
+ #illustration{max-height:11dvh;margin-bottom:6px}#introSub{margin-top:4px}
+ #introTitle{font-size:1.5rem;line-height:1.35}#privacy{margin-bottom:7px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #introTitle{line-height:1.44}
+}
+@media(max-width:380px){#privacy{font-size:.88rem}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+<defs>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.4" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.6"/></symbol>
+ <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-7v4" stroke-width="2.8"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.2 4a2 2 0 0 1 3.6 0l8.3 14a2 2 0 0 1-1.8 3H3.7a2 2 0 0 1-1.8-3Z"/><path d="M12 9v4m0 4v.1"/></symbol>
+ <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m9 11 2 2 4-4M11 19h2"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</defs></svg>
+<div id="app">
+ <header>
+  <h1 id="brand"><svg class="icon mark" aria-hidden="true"><use href="#i-wave"/></svg>会話字幕</h1>
+  <div id="state" role="status" data-mode="idle"><svg class="icon" aria-hidden="true"><use id="stateIcon" href="#i-pause"/></svg><span id="status">停止中</span></div>
+  <div id="wake" hidden><svg class="icon" aria-hidden="true"><use id="wakeIcon" href="#i-phone"/></svg><span id="wakeText"></span></div>
+  <button id="help" aria-label="使い方と動作状況" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.05 3.05 0 1 1 4.7 2.5c-1 .6-1.7 1.1-1.7 2.4M12 17h.01"/></svg><span>使い方</span></button>
+ </header>
+ <main id="stage" data-empty="1">
+  <div id="intro">
+   <svg id="illustration" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 194 143" fill="none">
+    <path d="M110 48h51a29 29 0 0 1 29 29v17a29 29 0 0 1-19 27v14c0 3-2 4-5 2l-24-14h-32a29 29 0 0 1-29-29V77a29 29 0 0 1 29-29Z" fill="#B8D7FF"/>
+    <path d="M38 6h63a32 32 0 0 1 32 32v22a32 32 0 0 1-32 32H62L33 111c-3 2-6 1-6-3V90A32 32 0 0 1 6 60V38A32 32 0 0 1 38 6Z" fill="#1158CF"/>
+    <path d="M30 43v11m13-20v29m13-23v17m13-36v55m13-44v33m13-27v21m13-16v11" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#1253B8"><circle cx="122" cy="105" r="4.4"/><circle cx="137" cy="105" r="4.4"/><circle cx="152" cy="105" r="4.4"/></g>
+   </svg>
+   <div><p id="introTitle"><span>「開始」を押して</span><br><span>話してください</span></p>
+   <p id="introSub"><span>初回はマイクの使用を</span><span>「許可」してください。</span></p></div>
+  </div>
+  <div id="notice" role="alert" hidden><strong id="noticeTitle"></strong><span id="noticeText"></span></div>
+  <section id="captions" aria-label="会話の字幕" hidden>
+   <div id="past" hidden><span>ひとつ前</span><p id="previous" tabindex="0" aria-label="ひとつ前の発言"></p></div>
+   <p id="current" tabindex="0" aria-label="最新の発言" aria-live="polite" aria-atomic="true" dir="auto"></p>
+  </section>
+  <div id="sample" role="status" hidden><span>あいう</span><small id="sampleInfo"></small></div>
+ </main>
+ <footer id="foot">
+  <div id="privacy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.8 5v6c0 5 3.7 9 8.2 11 4.5-2 8.2-6 8.2-11V5Z"/><path d="m8.6 11.4 2.4 2.4 4.6-4.7"/></svg><p>このツールは音声や字幕を保存しません。<br>音声は外部サービスに送られる場合があります。</p></div>
+  <div id="panel">
+   <div id="options">
+    <button type="button" id="erase" hidden aria-label="表示中の字幕を消す"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>消す</button>
+    <button type="button" id="smaller" aria-label="文字を小さく"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg>小さく</button>
+    <button type="button" id="larger" aria-label="文字を大きく"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>大きく</button>
+    <button type="button" id="invert" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 2.8a9.2 9.2 0 0 1 0 18.4Z" fill="currentColor" stroke="none"/></svg>白黒反転</button>
+   </div>
+   <button type="button" id="action" data-action="start"><svg class="icon" aria-hidden="true"><use id="actionIcon" href="#i-mic"/></svg><span id="actionText">開始</span></button>
+  </div>
+ </footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <header><h2 id="guideTitle">使い方</h2><button type="button" id="close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>閉じる</button></header>
+ <div class="guide">
+  <h3>会話を始める</h3>
+  <p>スマホを話す人の近くに置き、<b>「開始」</b>を押します。マイクや音声認識の許可を求められたら、許可してください。「待機中」になったら話せます。話す人が替わっても操作は不要です。</p>
+  <p>新しい言葉を大きく、ひとつ前の言葉を上に表示します。長い字幕は指で上下に動かして読めます。発言の区切りは音声認識によって変わります。</p>
+  <h3>しばらく話さないとき</h3>
+  <p>この画面を開いたままにしてください。「待機中」は声を待っています。無音で認識が切れると自動で再開を試みます。「再開中」の短い間は、声を拾えないことがあります。</p>
+  <p><b>「消灯防止中」</b>の表示がないときは自動で画面が消えることがあります。充電や省電力設定を確認してください。ほかの画面に移ると聞き取りを中断し、戻ると再開を試みます。画面ロック中や通話中の動作は保証されません。</p>
+  <h3>字幕が出ないとき</h3>
+  <p>「聞き取りを再開」を押します。待機中のまま反応がない場合は「停止」→「開始」を試してください。通信状況、端末とサイトのマイク許可、ほかのアプリによるマイク使用も確認してください。</p>
+  <p>Androidは<b>Chrome</b>、iPhoneは<b>Safari</b>で直接開いてください。iPhoneではSiriの設定も確認します。パソコンはChromeまたはEdgeを使用します。端末や管理設定によっては音声認識を使えません。</p>
+  <h3>ホーム画面に追加する</h3>
+  <p>AndroidではChromeのメニューから「ホーム画面に追加」などを選び、ショートカットを作成します。iPhoneではSafariの共有メニューから「ホーム画面に追加」を選びます。「ウェブアプリとして開く」があればオフにすると、既定のブラウザで開けます。</p>
+  <h3>終了とプライバシー</h3>
+  <p>「停止」でマイクと消灯防止を終了します。残った字幕は「消す」で消せます。このツールは録音や履歴の保存をせず、文字サイズと白黒の設定だけをブラウザに保存します。</p>
+  <p>音声はブラウザやOSの外部認識サービスに送られる場合があります。送信先での扱いは各サービスの規約によります。会話する方の了承を得てお使いください。</p>
+  <h3>動作状況</h3>
+  <p id="diag"></p>
+  <p id="note" hidden>この環境では設定を保存できません。現在の画面では変更できます。</p>
+ </div>
+</dialog>
+<noscript>ブラウザでJavaScriptを有効にしてください。</noscript>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const android = /Android/i.test(navigator.userAgent);
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const standalone = !!navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+const browserTip = ios ? 'Safariで直接開き、マイクと音声認識の許可、Siriの設定を確認してください。' :
+ android ? 'Chromeで直接開き、マイクの許可を確認してください。' : 'ChromeまたはEdgeで直接開き、マイクと音声認識の許可を確認してください。';
+const homeTip = standalone ? 'ホーム画面のアイコンから開くと音声認識が使えない場合があります。' : '';
+const visible = () => !document.hidden && document.visibilityState!=='hidden' && !frozen;
+const online = () => navigator.onLine !== false;
+const key = 'kaiwa-jimaku.prefs.v1';
+const sizes = [[24,7,38],[30,8.5,46],[34,10,56],[36,11.6,68],[42,13.4,80],[48,15.7,94],[56,18,110]];
+let level=3, dark=false, frozen=false, want=false, active=null, mode='idle', problem=null;
+let transcript='', previous='', draft='', provisional=false;
+let runs=0, since=0, duration=0, failures=0, nextStart=0, sampleTimer=0, heartbeat=0, lastTick=0;
+let lock=null, claiming=false, lockEpoch=0, lockTimer=0, wakeInfo='', wakeRetry=0;
+let frame=0, blocked=false, offline=!online(), lastReason='';
+let oldScroll=0;
+try {
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(saved && Number.isInteger(saved.level) && sizes[saved.level]) level=saved.level;
+ if(saved && saved.dark===true) dark=true;
+} catch(e){ $('note').hidden=false; }
+function endScroll(){
+ if(frame)cancelAnimationFrame(frame);
+ frame=requestAnimationFrame(()=>{
+  frame=0;
+  $('current').scrollTop=$('current').scrollHeight;
+  if(oldScroll) $('previous').scrollTop=$('previous').scrollHeight;
+  oldScroll=0;
+ });
+}
+function applyPrefs(save=false){
+ const root=document.documentElement;
+ root.dataset.theme=dark?'dark':'light';
+ const [min,vw,max]=sizes[level];
+ const short=innerHeight<500 && innerWidth>innerHeight;
+ const px=Math.round(Math.min(max,Math.max(min,innerWidth*vw/100),short?Math.max(25,Math.min(78,innerHeight*0.135)*(0.61+level*.13)):Infinity));
+ root.style.setProperty('--size',px+'px');
+ $('themeColor').setAttribute('content',dark?'#000000':'#ffffff');
+ $('invert').setAttribute('aria-pressed',String(dark));
+ $('smaller').disabled=level===0;
+ $('larger').disabled=level===sizes.length-1;
+ $('sampleInfo').textContent='文字の大きさ　'+(level+1)+' / '+sizes.length;
+ if(save){
+  try{localStorage.setItem(key,JSON.stringify({level,dark}));$('note').hidden=true;}
+  catch(e){$('note').hidden=false;}
+ }
+ oldScroll=1;endScroll();
+}
+function hideSample(){ clearTimeout(sampleTimer);$('sample').hidden=true; }
+function change(delta){
+ level=Math.min(sizes.length-1,Math.max(0,level+delta));
+ applyPrefs(true);
+ if(!$('intro').hidden){
+  hideSample();$('sample').hidden=false;
+  sampleTimer=setTimeout(hideSample,1600);
+ }
+}
+$('smaller').addEventListener('click',()=>change(-1));
+$('larger').addEventListener('click',()=>change(1));
+$('invert').addEventListener('click',()=>{dark=!dark;applyPrefs(true);});
+window.addEventListener('resize',()=>applyPrefs());
+const labels={
+ idle:['停止中','pause'],wait:['待機中','mic'],hearing:['聞き取り中','wave'],
+ prepare:['準備中','mic'],retry:['再開中','restart'],offline:['通信待ち','alert'],
+ hidden:['一時停止','pause'],error:['エラー','alert'],closing:['停止処理中','stop']
+};
+function setMode(next){
+ mode=next;
+ const [word,icon]=labels[next];
+ if($('status').textContent!==word) $('status').textContent=word;
+ $('state').dataset.mode=next==='offline'?'retry':next;
+ $('stateIcon').setAttribute('href','#i-'+icon);
+}
+// 読みやすい位置で折り返す。文字そのものには空白・改行を足さない。
+let words;
+try{words=new Intl.Segmenter('ja',{granularity:'word'});}catch(e){}
+function renderSpeech(el,text){
+ if(!words || !/[ぁ-んァ-ヶ一-龠]/u.test(text) || text.length>500){el.textContent=text;return;}
+ const groups=[];
+ const suffix=/^(は|も|の|に|へ|と|が|で|を|か|よ|ね|って|から|まで|です|だ|な|た|て|たら|なら|ま|ます|まし|ましょう|ませ|ん|せん|そう|よう|たい|でした|たり|けど|ので|でしょう|こうか|ちゃう|ください|ない|しょう)$/u;
+ for(const {segment:part} of words.segment(text)){
+  const prev=groups[groups.length-1]||'';
+  const particle=suffix.test(part)&&!/[。！、？!?」]$/u.test(prev);
+  const ending=/^[、。！？.,!?）」』】…]/u.test(part);
+  const inflection=/^[一-龠]$/u.test(prev)&&/^[ぁ-ん]{1,3}$/u.test(part);
+  if(prev&&(ending||/^[「『（【おご]$/u.test(prev)||((particle||inflection)&&prev.length+part.length<=5)))groups[groups.length-1]+=part;
+  else groups.push(part);
+ }
+ const nodes=groups.map(t=>{
+  const span=document.createElement('span');span.className='group';span.textContent=t;return span;
+ });
+ el.replaceChildren(...nodes);
+}
+function caption(){
+ const now=draft||transcript, before=draft&&!active?.overlap?transcript:previous;
+ const was=$('captions').hidden;
+ if($('current').textContent!==now){renderSpeech($('current'),now);hideSample();}
+ if($('previous').textContent!==before){$('previous').textContent=before;oldScroll=1;}
+ $('current').dataset.draft=draft||provisional?'1':'0';
+ $('past').hidden=!before;
+ $('captions').hidden=!now;
+ $('stage').dataset.empty=now?'0':'1';
+ if(was!==!now) paint();
+ endScroll();
+}
+function resetText(){transcript=previous=draft='';provisional=false;caption();}
+function finishDraft(){
+ if(draft){
+  if(!active?.overlap)previous=transcript;
+  transcript=draft;draft='';provisional=true;
+  caption();
+ }
+}
+function showWake(text,warning=false){
+ wakeInfo=text;
+ $('wakeText').textContent=text;
+ $('wake').dataset.warn=warning?'1':'0';
+ $('wakeIcon').setAttribute('href',warning?'#i-alert':'#i-phone');
+}
+function paint(){
+ const has=!!(transcript||draft), closing=!want&&active&&!blocked;
+ const stopped=!want&&!closing;
+ const act=blocked?'reload':closing?'closing':want?'stop':problem?.fatal?'help':problem?'resume':'start';
+ const [word,icon]=({start:['開始','mic'],stop:['停止','stop'],resume:['聞き取りを再開','restart'],closing:['停止処理中','stop'],help:['使い方を見る','alert'],reload:['画面を読み直す','restart']})[act];
+ $('action').dataset.action=act;
+ $('action').disabled=act==='closing';
+ $('actionText').textContent=word;
+ $('actionIcon').setAttribute('href','#i-'+icon);
+ $('erase').hidden=!(stopped&&has);
+ $('brand').hidden=!!want;
+ $('wake').hidden=!want;
+ $('privacy').hidden=has||want||!!problem;
+ const notice=problem || (mode==='offline' ? {title:'通信が切れました',message:'接続が戻ると、自動で再開します。'} :
+   (mode==='retry'&&failures>0) ? {title:'接続し直しています',message:'少しお待ちください。'} : null);
+ $('notice').hidden=!notice;
+ $('notice').dataset.error=problem?'1':'0';
+ $('noticeTitle').textContent=notice?.title||'';
+ $('noticeText').textContent=notice?.message||'';
+ $('intro').hidden=has||!!notice;
+ if(!$('intro').hidden){
+  const preparing=mode==='prepare'||mode==='retry';
+  const t=closing?['マイクを','止めています','']:
+    !want?['「開始」を押して','話してください','初回はマイクの使用を','「許可」してください。']:
+    preparing?[mode==='retry'?'聞き取りを再開中':'マイクを準備中','',mode==='retry'?'操作は不要です。':'確認が出たら「許可」を押してください。']:
+    mode==='hearing'?['聞き取り中です','','話した言葉をここに表示します。']:
+    ['そのまま','話してください','話した言葉をここに表示します。'];
+  if($('introTitle').dataset.text!==t.join('|')){
+   $('introTitle').dataset.text=t.join('|');
+   $('introTitle').replaceChildren(t[0]);
+   if(t[1])$('introTitle').append(document.createElement('br'),t[1]);
+   $('introSub').replaceChildren();
+   for(const s of t.slice(2)){const x=document.createElement('span');x.textContent=s;$('introSub').append(x);}
+   $('introSub').hidden=!t[2];
+  }
+ }
+ if(notice||has)hideSample();
+ if($('guide').open)diagnostics();
+}
+function display(next){setMode(next);paint();}
+$('erase').addEventListener('click',()=>{if(!want){resetText();paint();}});
+function diagnostics(){
+ const secs=Math.floor((want?Date.now()-since:duration)/1000);
+ $('diag').textContent='音声認識機能　'+(SR?'あり':'なし')+'　／　'+labels[mode][0]+
+ '\n消灯防止　'+(want?wakeInfo:'オフ')+
+ '\n開始から　'+Math.floor(secs/60)+'分'+secs%60+'秒　／　再試行 '+Math.max(0,runs-1)+'回'+
+ (lastReason?'\n直近の中断　'+lastReason:'')+
+ '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.0';
+}
+function help(){
+ hideSample();diagnostics();
+ const dialog=$('guide');
+ if(typeof dialog.showModal==='function') dialog.showModal();
+ else dialog.setAttribute('open','');
+ dialog.scrollTop=0;
+}
+function closeHelp(){ if($('guide').close)$('guide').close();else $('guide').removeAttribute('open'); }
+$('help').addEventListener('click',help);$('close').addEventListener('click',closeHelp);
+$('guide').addEventListener('click',e=>{
+ if(e.target!==$('guide'))return;
+ const r=$('guide').getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeHelp();
+});
+
+// 画面のロックは認識セッションとは切り離し、無音で切れても維持する。
+const needWake=()=>want&&visible();
+function dropWake(){
+ ++lockEpoch;clearTimeout(lockTimer);lockTimer=0;wakeRetry=0;
+ const old=lock;lock=null;
+ if(old&&!old.released) releaseLock(old);
+ showWake('オフ');
+}
+async function releaseLock(s){
+ try{await s.release();}catch(e){if(!s.released)try{await s.release();}catch(err){}}
+}
+function scheduleWake(ms){
+ clearTimeout(lockTimer);
+ if(!needWake())return;
+ lockTimer=setTimeout(()=>{lockTimer=0;claimWake();},ms);
+}
+async function claimWake(){
+ if(!needWake()||claiming||(lock&&!lock.released))return;
+ if(!navigator.wakeLock?.request){showWake('消灯防止非対応',true);return;}
+ clearTimeout(lockTimer);lockTimer=0;
+ const epoch=lockEpoch;
+ claiming=true;showWake('消灯防止を確認中');
+ try{
+  const token=await navigator.wakeLock.request('screen');
+  if(epoch!==lockEpoch||!needWake()){await releaseLock(token);return;}
+  if(token.released)throw new Error('released');
+  lock=token;wakeRetry=0;showWake('消灯防止中');
+  token.addEventListener('release',()=>{
+   if(lock!==token)return;
+   lock=null;
+   if(needWake()){showWake('消灯防止オフ',true);scheduleWake(2500);}
+  },{once:true});
+ }catch(err){
+  if(epoch===lockEpoch && needWake()){
+   showWake('消灯防止オフ',true);
+   scheduleWake([8000,20000,60000][Math.min(2,wakeRetry++)]);
+  }
+ }finally{
+  claiming=false;
+  if(epoch!==lockEpoch && needWake())claimWake();
+ }
+}
+function canListen(){return want&&visible()&&!offline&&!blocked;}
+function clearNext(){clearTimeout(nextStart);nextStart=0;}
+function arm(next,delay=240){
+ if(!canListen()||active||nextStart)return;
+ display(next);
+ nextStart=setTimeout(()=>{nextStart=0;launch();},delay);
+}
+function inSession(s){return active===s && !s.ending && canListen();}
+function listening(s){
+ if(active===s&&s.ending){abortSession(s);return;}
+ if(!inSession(s))return;
+ if(!s.started){
+  s.started=true;s.activity=Date.now();
+  clearTimeout(s.startTimer);
+  display('wait');
+ }
+}
+function hearing(s){
+ if(!inSession(s))return;
+ listening(s);s.activity=Date.now();
+ if(mode!=='hearing')display('hearing');
+ clearTimeout(s.voiceTimer);
+ s.voiceTimer=setTimeout(()=>{if(inSession(s))display('wait');},2800);
+}
+function speechDone(s){
+ if(!inSession(s))return;
+ clearTimeout(s.voiceTimer);
+ s.voiceTimer=setTimeout(()=>{if(inSession(s))display('wait');},400);
+}
+function ingest(s,e){
+ if(!inSession(s)||!e.results)return;
+ hearing(s);
+ let pieces='', first=Math.max(0,e.resultIndex??0);
+ const length=e.results.length;
+ // 処理済みの確定部分は再度追加しない。修正される途中結果は毎回置き換える。
+ for(let i=Math.min(first,s.next);i<length;i++){
+  const item=e.results[i], text=String(item?.[0]?.transcript||'').trim().slice(-1800);
+  if(!item)continue;
+  if(!item.isFinal){pieces+=text;continue;}
+  if(i<s.next){
+   if(i===s.next-1 && i>=first && text && text!==transcript){transcript=text;provisional=false;}
+   continue;
+  }
+  s.next=i+1;
+  if(!text)continue;
+  const delta=Date.now()-s.finalAt;
+  // 一部のAndroidの連続認識では、同じ発言を伸ばしながら確定結果として再送する。
+  const extend=android && s.gotFinal && delta<1450 && text.startsWith(transcript) &&
+    (text===transcript ? delta<380 : !/[。！？!?]$/.test(transcript));
+  if(!extend) previous=transcript;
+  transcript=text;provisional=false;
+  s.gotFinal=true;s.finalAt=Date.now();
+ }
+ draft=pieces.slice(-1800);
+ if(draft&&android&&s.gotFinal&&Date.now()-s.finalAt<1450&&draft.startsWith(transcript)){
+  // 同じ候補の再送は直前欄に重ねない。
+  s.overlap=true;
+ }else s.overlap=false;
+ if(draft||s.gotFinal){s.result=true;failures=0;}
+ caption();
+}
+// 終了待ちの間は同時に次のインスタンスを作らない。
+function cleanTimers(s){
+ for(const k of ['voiceTimer','startTimer','audioTimer','endTimer','guardTimer'])clearTimeout(s[k]);
+}
+function abortSession(s){
+ if(active!==s)return;
+ try{s.r.abort();}catch(e){try{s.r.stop();}catch(err){}}
+}
+function expectEnd(s,immediate){
+ if(active!==s)return;
+ cleanTimers(s);
+ s.ending=true;
+ // OSが裏画面の終了通知を保留する間は、復帰まで待ち時間を進めない。
+ s.pauseGuard=want && !visible() && s.forced==='suspend';
+ if(s.pauseGuard){abortSession(s);return;}
+ // 終了通知自体が失われた場合は、自動でマイクを増やさず再読み込みを案内。
+ s.guardTimer=setTimeout(()=>{
+  if(active!==s)return;
+  blocked=true;
+  stopAll({title:'マイクの終了を確認できません',message:'画面を読み直して、もう一度「開始」を押してください。'});
+ },6500);
+ if(immediate)abortSession(s);
+ else s.endTimer=setTimeout(()=>abortSession(s),1200);
+}
+function interrupt(kind){
+ clearNext();
+ const s=active;
+ finishDraft();
+ if(!s||blocked)return;
+ s.forced=kind;
+ if(!s.ending || s.pauseGuard || (kind==='suspend'&&!visible()))expectEnd(s,true);
+ else if(kind==='stop')abortSession(s);
+}
+function stopAll(err=null){
+ if(want)duration=Math.max(0,Date.now()-since);
+ want=false;problem=err;
+ clearInterval(heartbeat);heartbeat=0;clearNext();
+ dropWake();hideSample();
+ if(blocked){display('error');if(active)abortSession(active);return;}
+ interrupt('stop');
+ display(active?'closing':(problem?'error':'idle'));
+}
+function fault(code){
+ const msg={
+  'not-allowed':['マイクを使えません',homeTip+browserTip+'ほかのアプリがマイクを使っていないかも確認してください。'],
+  'service-not-allowed':['音声認識が許可されていません',homeTip+browserTip],
+  'language-not-supported':['日本語を認識できません','端末の日本語音声の設定を確認してください。'+browserTip],
+  'audio-capture':['マイクが使えません','マイクを使うほかのアプリや通話を終了してから、再開してください。'],
+  'network':['音声認識に接続できません','通信状態を確認し、聞き取りを再開してください。'],
+  'timeout':['マイクが応答しません',homeTip+browserTip],
+  'rapid':['聞き取りが続きません',homeTip+browserTip],
+  'aborted':['聞き取りが中断されました','通話やほかのアプリを閉じ、聞き取りを再開してください。']
+ }[code] || ['聞き取りが止まりました',homeTip+browserTip];
+ return {title:msg[0],message:msg[1]};
+}
+function retryError(code){
+ if(!canListen())return;
+ lastReason=fault(code).title;
+ const permanent=['not-allowed','service-not-allowed','language-not-supported','bad-grammar','phrases-not-supported'].includes(code);
+ const delays=code==='network'?[1200,3000,6500,12000,20000]:code==='audio-capture'?[1400,3000]:[600,1400,3000,6000];
+ if(permanent||failures>=delays.length){ stopAll(fault(code));return; }
+ arm('retry',delays[failures++]);
+}
+function ended(s){
+ if(active!==s)return;
+ cleanTimers(s);
+ finishDraft();active=null;
+ for(const k of ['start','audiostart','speechstart','speechend','audioend','nomatch','result','error','end'])s.r['on'+k]=null;
+ if(blocked){blocked=false;problem={title:'聞き取りを停止しました',message:'下のボタンで再開できます。'};}
+ if(!want){display(problem?'error':'idle');return;}
+ if(!visible()){display('hidden');return;}
+ if(offline){display('offline');return;}
+ if(s.forced==='suspend'||s.forced==='refresh'){arm('retry');return;}
+ const life=Date.now()-s.began;
+ const code=s.error;
+ if(code && code!=='no-speech' && code!=='no-match'){retryError(code);return;}
+ if(!s.result && life<950){retryError('rapid');return;}
+ // 無音終了や通常のセッション切替は、回数制限のある障害に含めない。
+ failures=0;
+ lastReason=(code==='no-speech'||code==='no-match')?'無音・声を判別できず':'認識の区切り';
+ arm('retry',android?230:270);
+}
+function launch(){
+ if(!canListen()||active||nextStart)return;
+ let rec;
+ try{
+  rec=new SR();rec.lang='ja-JP';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ }catch(e){stopAll(fault('service-not-allowed'));return;}
+ const s={r:rec,began:Date.now(),started:false,ending:false,activity:Date.now(),next:0,finalAt:0,error:'',forced:'',result:false,gotFinal:false};
+ active=s;runs++;
+ rec.onstart=rec.onaudiostart=()=>listening(s);
+ rec.onspeechstart=()=>hearing(s);
+ rec.onspeechend=()=>speechDone(s);
+ rec.onresult=e=>ingest(s,e);
+ rec.onnomatch=()=>{if(inSession(s)){s.activity=Date.now();speechDone(s);}};
+ rec.onaudioend=()=>{
+  if(!inSession(s))return;
+  clearTimeout(s.audioTimer);
+  s.audioTimer=setTimeout(()=>{if(inSession(s)){s.forced='refresh';display('retry');expectEnd(s,true);}},3000);
+ };
+ rec.onerror=e=>{
+  if(active!==s||s.ending)return;
+  s.error=String(e.error||'unknown');
+  expectEnd(s,false);
+  if(want&&active===s&&!s.forced){
+   if(['not-allowed','service-not-allowed','language-not-supported','bad-grammar','phrases-not-supported'].includes(s.error)){
+    lastReason=fault(s.error).title;stopAll(fault(s.error));
+   }else if(want) display(offline?'offline':'retry');
+  }
+ };
+ rec.onend=()=>ended(s);
+ s.startTimer=setTimeout(()=>{
+  if(active===s&&!s.ending&&!s.started){s.error='timeout';display('retry');expectEnd(s,true);}
+ },runs===1?45000:14000);
+ try{rec.start();}
+ catch(e){
+  cleanTimers(s);if(active!==s)return;
+  active=null;
+  retryError(['NotAllowedError','SecurityError'].includes(e.name)?'not-allowed':'start');
+ }
+}
+function tick(){
+ const now=Date.now(), gap=now-lastTick;lastTick=now;
+ if(!want||!visible())return;
+ if($('guide').open)diagnostics();
+ if(offline !== (!online())){syncAvailability();return;}
+ if(!lock&&!claiming&&!lockTimer&&navigator.wakeLock?.request)claimWake();
+ if(offline)return;
+ if(!active){if(!nextStart)arm('retry');return;}
+ const s=active;
+ if(!s.started||s.ending)return;
+ // 復帰イベントが届かないスリープや、認識が無反応になった場合にも終了を確認してから更新。
+ if(gap>13000 || now-s.activity>90000 || (now-s.began>900000&&now-s.activity>4800)){
+  lastReason=gap>13000?'スリープから復帰':'長時間の待機';
+  display('retry');interrupt('refresh');
+ }
+}
+function start(){
+ if(want||active||blocked)return;
+ if(problem?.fatal){help();return;}
+ const retrying=!!problem;
+ hideSample();
+ if(!retrying)resetText();
+ problem=null;failures=0;runs=0;lastReason='';duration=0;
+ since=lastTick=Date.now();want=true;offline=!online();
+ heartbeat=setInterval(tick,2000);
+ if(!visible()){display('hidden');return;}
+ claimWake();
+ if(offline){display('offline');return;}
+ display('prepare');
+ // ユーザー操作の中で、非同期処理を待たずにマイクを起動する。
+ launch();
+}
+function syncAvailability(){
+ const wasOffline=offline;
+ offline=!online();
+ if(!want)return;
+ if(!visible()){
+  dropWake();display('hidden');interrupt('suspend');return;
+ }
+ if(!lock&&!claiming&&!lockTimer)claimWake();
+ if(active?.pauseGuard)expectEnd(active,true);
+ if(offline){
+  lastReason='通信切断';display('offline');interrupt('suspend');return;
+ }
+ if(wasOffline||mode==='hidden'||mode==='offline'){
+  failures=0;lastTick=Date.now();display('retry');
+  if(!active)arm('retry',320);
+ }else if(!active&&!nextStart)arm('retry',300);
+}
+$('action').addEventListener('click',()=>{
+ if(blocked){location.reload();return;}
+ if(want) stopAll(); else start();
+});
+document.addEventListener('visibilitychange',syncAvailability);
+document.addEventListener('freeze',()=>{frozen=true;syncAvailability();});
+document.addEventListener('resume',()=>{frozen=false;syncAvailability();});
+window.addEventListener('pageshow',()=>{frozen=false;syncAvailability();});
+window.addEventListener('pagehide',()=>{
+ frozen=true;
+ if(want||active)stopAll();
+ resetText();paint();
+});
+window.addEventListener('online',syncAvailability);
+window.addEventListener('offline',syncAvailability);
+window.addEventListener('focus',syncAvailability);
+applyPrefs();
+if(!window.isSecureContext || !/^https?:$/.test(location.protocol)){
+ problem={title:'HTTPSで開いてください',message:'このHTMLをHTTPS対応のWebサーバーに置き、ブラウザでそのページを開いてください。',fatal:true};
+}else if(!SR){
+ problem={title:'この環境では音声認識を使えません',message:homeTip+browserTip,fatal:true};
+}
+display(problem?'error':'idle');
+})();
+</script>
+</body>
+</html>
