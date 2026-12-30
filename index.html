@@ -168,6 +168,99 @@ dialog h2{font-size:1.4rem}
  #introTitle{line-height:1.44}
 }
 @media(max-width:380px){#privacy{font-size:.88rem}}
+/* 履歴は字幕と同じ配色で、スマートフォンでは画面全体に表示する。 */
+#openHistory{color:var(--accent);padding:0 10px;background:var(--tint);border-radius:10px;font-size:1.04rem;gap:5px}
+#openHistory .icon{width:1.19em}
+@media(max-width:480px){
+ #app>header{gap:5px;padding-inline:10px}
+ #state{padding-inline:8px;gap:4px}
+ #openHistory{padding-inline:8px;gap:3px}
+ #wake{max-width:9em;gap:2px}
+ #wake .icon{display:none}
+}
+@media(max-width:389px){
+ #app>header{padding-inline:7px;gap:4px}
+ #brand{gap:4px;font-size:1.1rem}
+ #openHistory{padding:0 6px;font-size:1rem}
+ #wake{max-width:7em;font-size:.82rem}
+}
+@media(max-width:350px){
+ #openHistory .icon,#brand .icon{display:none}
+ #state{font-size:.88rem;padding-inline:5px}
+ #wake{max-width:6em}
+}
+#historyDialog{padding:0;max-width:min(95vw,850px);height:min(91vh,1000px);height:min(91dvh,1000px);max-height:100%;overflow:hidden}
+#historyDialog[open]{display:flex;flex-direction:column}
+#historyDialog header{position:static;gap:7px;padding:5px 14px;min-height:54px}
+#historyTitle{display:flex;align-items:center;gap:7px;margin-right:auto;color:var(--ink);font-size:1.38rem}
+#historyTitle .icon{width:1.14em;color:var(--accent)}
+#closeHistory,#historyStop{font-size:1.1rem;gap:4px;border-radius:10px;padding:0 10px;color:var(--accent)}
+#historyStop{background:var(--stop);color:#fff;font-size:1rem}
+#historyStop .icon{width:1em}
+#historyFilters{display:flex;flex:none;gap:5px;padding:4px;border-radius:13px;margin:10px 14px 0;background:var(--pale)}
+#historyFilters button{flex:1 0 auto;padding-inline:4px;color:var(--soft);background:none;font-size:1.1rem;border-radius:10px;gap:6px;min-height:46px}
+#historyFilters button[aria-pressed="true"]{color:white;background:var(--blue)}
+#historyFilters .icon{width:1.05em;fill:currentColor}
+#historyFilters span{font-variant-numeric:tabular-nums;font-size:.94em}
+#pickBar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 14px;font-size:1rem;min-height:44px}
+#pickBar button{padding-inline:5px;color:var(--accent)}
+#picked{margin-right:auto;line-height:1.3;font-weight:700}
+#historyList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere;border-block:1px solid var(--line);scrollbar-width:thin;overflow-anchor:none}
+#historyList:empty{display:none}
+.entry{display:flex;align-items:flex-start;gap:6px;padding:0 9px 0 16px;color:var(--ink)}
+.entry+.entry{border-top:1px solid var(--line)}
+.entry[data-picked="1"]{background:var(--tint)}
+.entry label{min-width:0;flex:1;display:flex;gap:13px;align-items:flex-start;padding:13px 0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.entry input{appearance:auto;accent-color:var(--blue);width:26px;height:26px;margin:3px 0 0;flex:none;cursor:pointer}
+.entry .detail{min-width:0;flex:1;display:block}
+.entry .when{font-size:.97rem;font-weight:600;display:block;font-variant-numeric:tabular-nums;color:var(--soft);line-height:1.4;margin-bottom:3px}
+.entry .spoken{font-size:clamp(20px,calc(var(--size) * .56),36px);font-weight:600;line-height:1.45;white-space:pre-wrap}
+.entry .star{background:none;width:50px;min-height:54px;margin:4px 0 0;flex:none;color:var(--soft);border-radius:9px;font-size:30px;line-height:1}
+.star .icon{width:1.1em;height:1.1em;stroke-width:1.65}
+.star[aria-pressed="true"] .icon{fill:#ffbf1d;stroke:#885300}
+:root[data-theme="dark"] .star[aria-pressed="true"] .icon{stroke:#ffd16b}
+#historyEmpty{min-height:0;flex:1;overflow:auto;text-align:center;color:var(--soft);line-height:1.65;padding:12px 16px;display:grid;align-content:safe center;font-size:1.08rem}
+#historyEmpty b{font-size:1.24rem;color:var(--text);margin-bottom:6px}
+#historyFoot{flex:none;padding:8px 14px 12px}
+#historyMsg{color:var(--soft);font-size:.98rem;line-height:1.45;text-align:center;margin-bottom:8px;overflow-wrap:anywhere}
+#historyMsg[data-feedback="1"]{color:var(--accent);font-weight:700}
+#historyActions{display:flex;gap:10px}
+#historyActions button{min-height:58px;border-radius:13px;flex:1;font-size:clamp(1.08rem,4.8vw,1.34rem)}
+#copyEntries{color:var(--accent);border:2px solid var(--accent)}
+#shareEntries{background:var(--blue);color:white;flex:1.32!important}
+#handCopy{text-align:left;padding:16px;max-width:min(94vw,520px)}
+#handCopy h3{font-size:1.12rem;margin:0 0 10px}
+#copyArea{font:inherit;color:var(--ink);background:var(--bg);width:100%;font-size:1.16rem;height:35vh;border:1px solid var(--soft);border-radius:8px;padding:8px}
+#exitCopy{margin:8px 0 0 auto;font-size:1.15rem;color:var(--accent);padding-inline:10px}
+@media(max-width:760px),(max-height:600px){
+ #historyDialog{margin:0 auto;max-width:100%;height:100%;height:100dvh;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+}
+@media(max-width:380px){
+ #historyDialog header{padding-inline:9px;gap:4px}
+ #historyTitle{font-size:1.25rem}
+ #closeHistory,#historyStop{padding-inline:6px}
+ #historyFilters{margin:7px 8px 0}
+ #historyFilters button{font-size:1rem;gap:4px}
+ #pickBar{margin:0 9px;font-size:.95rem}
+ .entry{padding-inline:10px 4px;gap:3px}.entry label{gap:9px}
+ #historyFoot{padding:7px 8px 9px}#historyMsg{font-size:.9rem}
+}
+@media(max-height:510px) and (min-width:510px){
+ #historyDialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:1fr auto}
+ #historyDialog header{grid-column:1/-1;min-height:46px;padding:1px 12px}
+ #historyFilters{grid-row:2;grid-column:1;margin:3px 7px;padding:2px}
+ #historyFilters button{min-height:44px;font-size:1rem}
+ #pickBar{grid-row:2;grid-column:2;margin:0 10px 0 0;font-size:.94rem}
+ #historyList,#historyEmpty{grid-column:1/-1;grid-row:3}
+ .entry label{padding:7px 0}.entry .when{display:inline;margin-right:10px}
+ #historyFoot{grid-column:1/-1;grid-row:4;display:flex;align-items:center;padding:5px 10px;gap:8px}
+ #historyMsg{flex:1;font-size:.9rem;margin:0;max-height:3em;overflow:auto;text-align:left}
+ #historyActions{flex:1.55;gap:6px}#historyActions button{min-height:48px;font-size:1.06rem}
+}
+@media(max-width:650px) and (max-height:510px){
+ #historyFilters .icon,#historyTitle .icon{display:none}
+ #pickBar{font-size:.88rem}#pickBar button{padding-inline:2px}
+}
 </style>
 </head>
 <body>
@@ -181,12 +274,15 @@ dialog h2{font-size:1.4rem}
  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m9 11 2 2 4-4M11 19h2"/></symbol>
  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7.2M3 5v6h6M12 7v5l3 2"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7.1 1-5.1 5 .98 7.1L12 18.1l-6.08 3.4.98-7.1-5.1-5 7.1-1Z"/></symbol>
 </defs></svg>
 <div id="app">
  <header>
   <h1 id="brand"><svg class="icon mark" aria-hidden="true"><use href="#i-wave"/></svg>会話字幕</h1>
   <div id="state" role="status" data-mode="idle"><svg class="icon" aria-hidden="true"><use id="stateIcon" href="#i-pause"/></svg><span id="status">停止中</span></div>
   <div id="wake" hidden><svg class="icon" aria-hidden="true"><use id="wakeIcon" href="#i-phone"/></svg><span id="wakeText"></span></div>
+  <button type="button" id="openHistory" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>履歴</button>
   <button id="help" aria-label="使い方と動作状況" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.05 3.05 0 1 1 4.7 2.5c-1 .6-1.7 1.1-1.7 2.4M12 17h.01"/></svg><span>使い方</span></button>
  </header>
  <main id="stage" data-empty="1">
@@ -208,7 +304,7 @@ dialog h2{font-size:1.4rem}
   <div id="sample" role="status" hidden><span>あいう</span><small id="sampleInfo"></small></div>
  </main>
  <footer id="foot">
-  <div id="privacy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.8 5v6c0 5 3.7 9 8.2 11 4.5-2 8.2-6 8.2-11V5Z"/><path d="m8.6 11.4 2.4 2.4 4.6-4.7"/></svg><p>このツールは音声や字幕を保存しません。<br>音声は外部サービスに送られる場合があります。</p></div>
+  <div id="privacy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.8 5v6c0 5 3.7 9 8.2 11 4.5-2 8.2-6 8.2-11V5Z"/><path d="m8.6 11.4 2.4 2.4 4.6-4.7"/></svg><p>字幕の履歴はこの画面を開いている間だけです。<br>音声は外部サービスに送られる場合があります。</p></div>
   <div id="panel">
    <div id="options">
     <button type="button" id="erase" hidden aria-label="表示中の字幕を消す"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>消す</button>
@@ -220,12 +316,48 @@ dialog h2{font-size:1.4rem}
   </div>
  </footer>
 </div>
+<dialog id="historyDialog" aria-labelledby="historyTitle">
+ <header>
+  <h2 id="historyTitle"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>履歴</h2>
+  <button type="button" id="historyStop" hidden aria-label="聞き取りを停止"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg>停止</button>
+  <button type="button" id="closeHistory" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>閉じる</button>
+ </header>
+ <div id="historyFilters" role="group" aria-label="履歴の表示">
+  <button type="button" id="allEntries" aria-pressed="true">すべて<span id="allCount">0</span></button>
+  <button type="button" id="onlyFavorites" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>お気に入り<span id="favCount">0</span></button>
+ </div>
+ <div id="pickBar">
+  <span id="picked" role="status">発言を選んでください</span>
+  <button type="button" id="pickAll">全選択</button>
+  <button type="button" id="pickNone" hidden>選択解除</button>
+ </div>
+ <div id="historyList" role="group" aria-label="会話の履歴"></div>
+ <div id="historyEmpty"><b id="emptyTitle"></b><span id="emptyHelp"></span></div>
+ <div id="historyFoot">
+  <p id="historyMsg" role="status"></p>
+  <div id="historyActions">
+   <button type="button" id="copyEntries" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h1"/><rect x="8" y="7" width="13" height="15" rx="2"/></svg>コピー</button>
+   <button type="button" id="shareEntries" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>共有</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="handCopy" aria-labelledby="handTitle">
+ <h3 id="handTitle">文章を長押ししてコピーしてください</h3>
+ <textarea id="copyArea" readonly autocomplete="off" spellcheck="false" aria-label="選んだ発言"></textarea>
+ <button type="button" id="exitCopy">閉じる</button>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <header><h2 id="guideTitle">使い方</h2><button type="button" id="close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>閉じる</button></header>
  <div class="guide">
   <h3>会話を始める</h3>
   <p>スマホを話す人の近くに置き、<b>「開始」</b>を押します。マイクや音声認識の許可を求められたら、許可してください。「待機中」になったら話せます。話す人が替わっても操作は不要です。</p>
   <p>新しい言葉を大きく、ひとつ前の言葉を上に表示します。長い字幕は指で上下に動かして読めます。発言の区切りは音声認識によって変わります。</p>
+  <h3>履歴とお気に入り</h3>
+  <p>「履歴」でこれまでの発言を読み返せます。新しい発言は下に追加されます。右の<b>☆</b>を押すと「お気に入り」に入り、もう一度押すと外れます。</p>
+  <p>聞き取り中に履歴を開いても認識は続きます。認識が終わる前に途切れた発言には「未確定」と表示します。</p>
+  <h3>コピーとLINEへの共有</h3>
+  <p>発言を押すと複数選べます。<b>「コピー」</b>で選んだ本文を会話順にまとめます。<b>「共有」</b>を押すと、スマホでLINEなどの送り先を選べます。送信前に内容と宛先を確認してください。</p>
+  <p>共有先にLINEがない場合は、コピーしてLINEのトークに貼り付けてください。履歴を閉じると選択は解除されます。</p>
   <h3>しばらく話さないとき</h3>
   <p>この画面を開いたままにしてください。「待機中」は声を待っています。無音で認識が切れると自動で再開を試みます。「再開中」の短い間は、声を拾えないことがあります。</p>
   <p><b>「消灯防止中」</b>の表示がないときは自動で画面が消えることがあります。充電や省電力設定を確認してください。ほかの画面に移ると聞き取りを中断し、戻ると再開を試みます。画面ロック中や通話中の動作は保証されません。</p>
@@ -235,7 +367,8 @@ dialog h2{font-size:1.4rem}
   <h3>ホーム画面に追加する</h3>
   <p>AndroidではChromeのメニューから「ホーム画面に追加」などを選び、ショートカットを作成します。iPhoneではSafariの共有メニューから「ホーム画面に追加」を選びます。「ウェブアプリとして開く」があればオフにすると、既定のブラウザで開けます。</p>
   <h3>終了とプライバシー</h3>
-  <p>「停止」でマイクと消灯防止を終了します。残った字幕は「消す」で消せます。このツールは録音や履歴の保存をせず、文字サイズと白黒の設定だけをブラウザに保存します。</p>
+  <p>「停止」でマイクと消灯防止を終了します。「消す」で字幕の表示を消しても、履歴とお気に入りは残ります。タブを閉じるか、ページを読み直すと両方とも消えます。</p>
+  <p>このツールは録音せず、ブラウザに保存するのは文字サイズと白黒の設定だけです。コピーした文章や共有先に渡した文章は別に残る場合があります。</p>
   <p>音声はブラウザやOSの外部認識サービスに送られる場合があります。送信先での扱いは各サービスの規約によります。会話する方の了承を得てお使いください。</p>
   <h3>動作状況</h3>
   <p id="diag"></p>
@@ -341,6 +474,180 @@ function renderSpeech(el,text){
  });
  el.replaceChildren(...nodes);
 }
+// 発言とお気に入りはこの文書のメモリー内だけに保持する。
+// 認識が切り替わっても履歴をつなぎ、訂正のときは同じ行を更新する。
+const records=[], selected=new Set(), shownRows=new Map();
+const historyView=$('historyDialog'), historyList=$('historyList');
+let starredOnly=false, starCount=0, actionEpoch=0, busy=false;
+const fitsFilter=item=>!starredOnly||item.star;
+function saveTurn(text,correct=false,partial=false){
+ if(!text)return;
+ let item=correct&&records[records.length-1];
+ const viewing=historyView.open;
+ const follow=viewing&&!selected.size&&historyList.scrollHeight-historyList.clientHeight-historyList.scrollTop<32;
+ if(item){
+  item.text=text;item.partial=partial;
+  const row=shownRows.get(item);
+  if(row){
+   renderEntry(item,row);
+   if(selected.delete(item)){
+    markSelected(row,false);feedback('発言が訂正されました。もう一度選んでください。');
+   }
+  }
+ }else{
+  const t=new Date();
+  const time=n=>String(n).padStart(2,'0');
+  item={text,partial,star:false,clock:time(t.getHours())+':'+time(t.getMinutes())+':'+time(t.getSeconds())};
+  records.push(item);
+  if(viewing&&!starredOnly)historyList.append(makeRow(item));
+ }
+ if(viewing){
+  historyControls();
+  if(follow&&!starredOnly)historyList.scrollTop=historyList.scrollHeight;
+ }
+}
+function feedback(msg=''){
+ const out=$('historyMsg');
+ out.dataset.feedback=msg?'1':'0';
+ out.textContent=msg||(selected.size?'「共有」でLINEなどを選べます。':'履歴とお気に入りは再読み込みで消えます。');
+}
+function markSelected(row,yes){
+ row.box.checked=yes;row.el.dataset.picked=yes?'1':'0';
+}
+function setStar(item,row){
+ row.star.setAttribute('aria-pressed',String(item.star));
+ row.star.setAttribute('aria-label',item.clock+' '+(item.star?'お気に入りから外す':'お気に入りに追加'));
+}
+function renderEntry(item,row){
+ row.time.textContent=item.clock+(item.partial?'　未確定':'');
+ row.copy.textContent=item.text;
+}
+function makeRow(item){
+ const element=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;return el;};
+ const el=element('div','entry'),label=element('label'),box=element('input'),detail=element('span','detail');
+ const time=element('span','when'),copy=element('span','spoken'),star=element('button','star');
+ const row={el,box,time,copy,star};
+ box.type='checkbox';box.autocomplete='off';star.type='button';
+ const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg'),use=document.createElementNS(svgNS,'use');
+ svg.setAttribute('class','icon');svg.setAttribute('aria-hidden','true');use.setAttribute('href','#i-star');
+ svg.append(use);star.append(svg);
+ detail.append(time,copy);label.append(box,detail);el.append(label,star);
+ markSelected(row,selected.has(item));setStar(item,row);renderEntry(item,row);
+ box.addEventListener('change',()=>{
+  if(box.checked)selected.add(item);else selected.delete(item);
+  markSelected(row,box.checked);historyControls();feedback();
+ });
+ star.addEventListener('click',()=>{
+  item.star=!item.star;starCount+=item.star?1:-1;setStar(item,row);
+  if(starredOnly&&!item.star){
+   selected.delete(item);shownRows.delete(item);el.remove();
+  }
+  historyControls();feedback();
+ });
+ shownRows.set(item,row);
+ return el;
+}
+function historyControls(){
+ const n=shownRows.size,k=selected.size;
+ $('historyStop').hidden=!want;
+ $('allCount').textContent=String(records.length);
+ $('favCount').textContent=String(starCount);
+ $('pickBar').hidden=!n;
+ $('picked').textContent=k?k+'件を選択中':'発言を選んでください';
+ $('pickAll').hidden=k===n;
+ $('pickNone').hidden=!k;
+ $('copyEntries').disabled=$('shareEntries').disabled=busy||!k;
+ $('historyActions').hidden=!n;
+ $('historyEmpty').hidden=!!n;
+ if(!n){
+  $('emptyTitle').textContent=starredOnly?'お気に入りはありません':'まだ履歴はありません';
+  $('emptyHelp').textContent=starredOnly?'「すべて」で発言の右の☆を押してください。':
+     want?'認識が確定した発言からここに表示します。':'「閉じる」→「開始」で、話した言葉がここに並びます。';
+ }
+}
+function showEntries(favorites){
+ starredOnly=favorites;
+ $('allEntries').setAttribute('aria-pressed',String(!favorites));
+ $('onlyFavorites').setAttribute('aria-pressed',String(favorites));
+ // 一覧に表示されていない発言を一緒に共有しない。
+ for(const item of selected)if(!fitsFilter(item))selected.delete(item);
+ shownRows.clear();
+ const fragment=document.createDocumentFragment();
+ for(const item of records)if(fitsFilter(item))fragment.append(makeRow(item));
+ historyList.replaceChildren(fragment);
+ historyControls();feedback();historyList.scrollTop=historyList.scrollHeight;
+}
+function selectVisible(yes){
+ selected.clear();
+ for(const [item,row] of shownRows){
+  if(yes)selected.add(item);
+  markSelected(row,yes);
+ }
+ historyControls();feedback();
+}
+function openModal(dialog){
+ if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+}
+function dismiss(dialog){
+ if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');
+}
+function resetHistoryPanel(){
+ ++actionEpoch;busy=false;selected.clear();shownRows.clear();
+ historyList.replaceChildren();$('copyArea').value='';
+ feedback();historyControls();
+}
+function forgetHistory(){
+ if($('handCopy').open)dismiss($('handCopy'));
+ if(historyView.open)dismiss(historyView);
+ records.length=0;starCount=0;resetHistoryPanel();
+}
+$('openHistory').addEventListener('click',()=>{
+ hideSample();openModal(historyView);showEntries(false);
+});
+$('closeHistory').addEventListener('click',()=>{dismiss(historyView);resetHistoryPanel();});
+historyView.addEventListener('close',()=>{if(!historyView.open)resetHistoryPanel();});
+$('historyStop').addEventListener('click',()=>{if(want)stopAll();historyControls();});
+$('allEntries').addEventListener('click',()=>{if(starredOnly)showEntries(false);});
+$('onlyFavorites').addEventListener('click',()=>{if(!starredOnly)showEntries(true);});
+$('pickAll').addEventListener('click',()=>selectVisible(true));
+$('pickNone').addEventListener('click',()=>selectVisible(false));
+$('exitCopy').addEventListener('click',()=>{dismiss($('handCopy'));$('copyArea').value='';});
+$('handCopy').addEventListener('close',()=>{$('copyArea').value='';});
+function manualCopy(text){
+ const area=$('copyArea');area.value=text;openModal($('handCopy'));
+ area.focus();area.select();area.setSelectionRange(0,text.length);
+}
+async function exportEntries(share){
+ if(busy||!selected.size)return;
+ const lines=records.filter(item=>selected.has(item)&&fitsFilter(item)).map(item=>item.text);
+ if(!lines.length)return;
+ const text=lines.join('\n'),epoch=++actionEpoch;
+ busy=true;historyControls();
+ try{
+  if(share){
+   // 本文をURLに含めず、本人が選ぶ端末の共有先にだけ渡す。
+   if(!navigator.share||(navigator.canShare&&!navigator.canShare({text}))){
+    feedback('共有できません。「コピー」してLINEに貼り付けてください。');return;
+   }
+   await navigator.share({text});
+   if(epoch===actionEpoch)feedback();
+  }else{
+   if(!navigator.clipboard?.writeText){manualCopy(text);return;}
+   await navigator.clipboard.writeText(text);
+   if(epoch===actionEpoch)feedback(lines.length+'件をコピーしました。');
+  }
+ }catch(err){
+  if(epoch!==actionEpoch)return;
+  if(!share)manualCopy(text);
+  else if(err?.name==='AbortError')feedback('共有をキャンセルしました。');
+  else feedback('共有できません。「コピー」してLINEに貼り付けてください。');
+ }finally{
+  if(epoch===actionEpoch){busy=false;historyControls();}
+ }
+}
+$('copyEntries').addEventListener('click',()=>exportEntries(false));
+$('shareEntries').addEventListener('click',()=>exportEntries(true));
+
 function caption(){
  const now=draft||transcript, before=draft&&!active?.overlap?transcript:previous;
  const was=$('captions').hidden;
@@ -357,6 +664,7 @@ function resetText(){transcript=previous=draft='';provisional=false;caption();}
 function finishDraft(){
  if(draft){
   if(!active?.overlap)previous=transcript;
+  saveTurn(draft,!!active?.overlap,true);
   transcript=draft;draft='';provisional=true;
   caption();
  }
@@ -377,6 +685,7 @@ function paint(){
  $('actionText').textContent=word;
  $('actionIcon').setAttribute('href','#i-'+icon);
  $('erase').hidden=!(stopped&&has);
+ if(historyView.open)$('historyStop').hidden=!want;
  $('brand').hidden=!!want;
  $('wake').hidden=!want;
  $('privacy').hidden=has||want||!!problem;
@@ -414,7 +723,7 @@ function diagnostics(){
  '\n消灯防止　'+(want?wakeInfo:'オフ')+
  '\n開始から　'+Math.floor(secs/60)+'分'+secs%60+'秒　／　再試行 '+Math.max(0,runs-1)+'回'+
  (lastReason?'\n直近の中断　'+lastReason:'')+
- '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.0';
+ '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.1';
 }
 function help(){
  hideSample();diagnostics();
@@ -513,7 +822,7 @@ function ingest(s,e){
   if(!item)continue;
   if(!item.isFinal){pieces+=text;continue;}
   if(i<s.next){
-   if(i===s.next-1 && i>=first && text && text!==transcript){transcript=text;provisional=false;}
+   if(i===s.next-1 && i>=first && text && text!==transcript){transcript=text;provisional=false;saveTurn(text,true);}
    continue;
   }
   s.next=i+1;
@@ -522,6 +831,7 @@ function ingest(s,e){
   // 一部のAndroidの連続認識では、同じ発言を伸ばしながら確定結果として再送する。
   const extend=android && s.gotFinal && delta<1450 && text.startsWith(transcript) &&
     (text===transcript ? delta<380 : !/[。！？!?]$/.test(transcript));
+  saveTurn(text,extend);
   if(!extend) previous=transcript;
   transcript=text;provisional=false;
   s.gotFinal=true;s.finalAt=Date.now();
@@ -715,7 +1025,7 @@ window.addEventListener('pageshow',()=>{frozen=false;syncAvailability();});
 window.addEventListener('pagehide',()=>{
  frozen=true;
  if(want||active)stopAll();
- resetText();paint();
+ forgetHistory();resetText();paint();
 });
 window.addEventListener('online',syncAvailability);
 window.addEventListener('offline',syncAvailability);
