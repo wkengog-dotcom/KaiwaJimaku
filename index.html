@@ -291,8 +291,20 @@ dialog h2{font-size:1.4rem}
 @media(max-width:335px),(max-height:510px) and (min-width:510px) and (max-width:565px){
  #historyActions .icon{display:none}
 }
-#reconnect{flex:none;margin:5px var(--gutter);border-radius:11px;border:2px solid var(--accent);background:var(--tint);color:var(--accent);font-size:clamp(1rem,4.7vw,1.3rem);min-height:50px;white-space:normal;line-height:1.3;padding:4px}
-@media(max-height:440px){#reconnect{margin-block:2px;min-height:44px}}
+#inputOptions{display:flex;gap:8px;flex:none;justify-content:center}
+#inputOptions button{flex:1;max-width:540px;margin:5px 0;border-radius:11px;border:2px solid var(--accent);background:var(--tint);color:var(--accent);font-size:clamp(1rem,4.7vw,1.3rem);min-height:50px;white-space:normal;line-height:1.3;padding:4px}
+#inputOptions{padding:0 var(--gutter)}
+#inputOptions #reconnect{flex:.65}
+#inputOptions #keyboardMode{background:var(--bg)}
+#dictation{padding:14px;max-height:91dvh;max-width:min(96vw,750px)}
+#dictation h2{font-size:1.27rem}
+#dictHint{font-size:1.05rem;line-height:1.5;margin:7px 0}
+#dictText{display:block;width:100%;height:clamp(95px,28dvh,340px);font:inherit;font-size:clamp(26px,calc(var(--size)*.8),54px);font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--accent);border-radius:10px;line-height:1.32;padding:8px;resize:vertical}
+#dictButtons{display:flex;gap:8px;margin-top:10px}
+#dictButtons button{flex:1;min-height:52px;font-size:1.1rem;border-radius:10px;border:1px solid var(--line)}
+#dictButtons #dictSave{color:#fff;background:var(--blue);flex:1.45}
+@media(max-height:440px){#inputOptions button{margin-block:2px;min-height:44px;font-size:1rem}#dictation{padding:7px 12px}#dictation h2{font-size:1rem}#dictHint{margin:3px 0;font-size:.94rem}#dictButtons{margin-top:5px}#dictButtons button{min-height:44px}}
+@media(max-width:355px){#inputOptions button{font-size:.94rem}#inputOptions #reconnect .icon{display:none}}
 </style>
 </head>
 <body>
@@ -335,7 +347,10 @@ dialog h2{font-size:1.4rem}
   </section>
   <div id="sample" role="status" hidden><span>あいう</span><small id="sampleInfo"></small></div>
  </main>
- <button type="button" id="reconnect" hidden><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>声を拾わないときは再接続</button>
+ <div id="inputOptions">
+ <button type="button" id="reconnect" hidden><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>再接続</button>
+ <button type="button" id="keyboardMode" hidden>キーボード音声入力</button>
+ </div>
  <footer id="foot">
   <div id="privacy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.8 5v6c0 5 3.7 9 8.2 11 4.5-2 8.2-6 8.2-11V5Z"/><path d="m8.6 11.4 2.4 2.4 4.6-4.7"/></svg><p>字幕の履歴はこの画面を開いている間だけです。<br>音声は外部サービスに送られる場合があります。</p></div>
   <div id="panel">
@@ -388,6 +403,12 @@ dialog h2{font-size:1.4rem}
  <textarea id="copyArea" readonly autocomplete="off" spellcheck="false" aria-label="選んだ発言"></textarea>
  <button type="button" id="exitCopy">閉じる</button>
 </dialog>
+<dialog id="dictation" aria-labelledby="dictTitle">
+ <h2 id="dictTitle">キーボード音声入力</h2>
+ <p id="dictHint" role="status"></p>
+ <textarea id="dictText" autocomplete="off" spellcheck="false" aria-label="キーボードで音声入力する文章" placeholder="ここをタップ" disabled></textarea>
+ <div id="dictButtons"><button id="dictCancel" type="button">キャンセル</button><button id="dictSave" type="button" disabled>字幕に表示</button></div>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <header><h2 id="guideTitle">使い方</h2><button type="button" id="close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>閉じる</button></header>
  <div class="guide">
@@ -408,9 +429,12 @@ dialog h2{font-size:1.4rem}
   <p>この画面を開いたままにしてください。「待機中」は声を待っています。無音で認識が切れると自動で再開を試みます。「再開中」の短い間は、声を拾えないことがあります。</p>
   <p><b>「消灯防止中」</b>の表示がないときは自動で画面が消えることがあります。充電や省電力設定を確認してください。ほかの画面に移ると聞き取りを中断し、戻ると再開を試みます。画面ロック中や通話中の動作は保証されません。</p>
   <h3>iPhoneで履歴を編集したあと</h3>
-  <p>聞き取り中に編集して履歴を閉じると、音声認識をつなぎ直します。停止していた場合は「開始」を押してください。「入力確認中」と出たら一言話してください。字幕が出ないときは「声を拾わないときは再接続」を押します。編集した履歴は残ります。</p>
+  <p>履歴の編集を終えても、聞き取り中の音声認識はそのまま使います。停止していた場合は「開始」を押してください。字幕が変わらない場合は「再接続」か「キーボード音声入力」を選べます。</p>
+  <h3>iPhoneのキーボードで話す</h3>
+  <p>「キーボード音声入力」を押すと、自動の聞き取りを停止します。入力欄をタップし、キーボードのマイクを押して話します。音声入力を終えて「字幕に表示」を押すと、字幕と履歴に追加されます。自動の聞き取りに戻るには「開始」を押します。</p>
+  <p>マイクが出ないときはiPhoneの「設定」→「一般」→「キーボード」で「音声入力を有効にする」を確認してください。キーボードの音声入力は端末側で処理され、設定により外部サービスが使われることがあります。</p>
   <h3>iPhoneでほかのアプリから戻ったとき</h3>
-  <p>「再開中」が消えてから話してください。話しても字幕が変わらなければ「声を拾わないときは再接続」を押します。履歴は残ります。「聞き取りを再開」が出たら押してください。</p>
+  <p>「再開中」が消えてから話してください。話しても字幕が変わらなければ「再接続」または「キーボード音声入力」を押します。履歴は残ります。「聞き取りを再開」が出たら押してください。</p>
   <p>それでも復旧しない場合は、必要な履歴を先にコピーしてからページを再読み込みし、「開始」を押してください。</p>
   <h3>字幕が出ないとき</h3>
   <p>「聞き取りを再開」を押します。待機中のまま反応がない場合は「停止」→「開始」を試してください。通信状況、端末とサイトのマイク許可、ほかのアプリによるマイク使用も確認してください。</p>
@@ -531,7 +555,7 @@ const records=[], selected=new Set(), shownRows=new Map();
 const historyView=$('historyDialog'), historyList=$('historyList');
 let starredOnly=false, starCount=0, actionEpoch=0, busy=false;
 const fitsFilter=item=>!starredOnly||item.star;
-function saveTurn(text,correct=false,partial=false){
+function saveTurn(text,correct=false,partial=false,typedAt=null){
  if(!text)return;
  let item=correct&&records[records.length-1];
  const viewing=historyView.open;
@@ -547,7 +571,7 @@ function saveTurn(text,correct=false,partial=false){
    }
   }
  }else{
-  const t=new Date(active?.turnStart??Date.now());
+  const t=new Date(typedAt??active?.turnStart??Date.now());
   const time=n=>String(n).padStart(2,'0');
   item={text,partial,star:false,clock:time(t.getHours())+':'+time(t.getMinutes())+':'+time(t.getSeconds())};
   records.push(item);
@@ -680,11 +704,18 @@ $('includeTime').checked=false;
 $('includeTime').addEventListener('change',()=>feedback());
 function leaveHistory(){
  // closeイベントと閉じるボタンの両方から呼ばれても一度だけ処理する。
- const reconnectAfterEdit=keyboardUsed;
+ const checkAfterEdit=keyboardUsed;
  keyboardUsed=false;
  resetHistoryPanel();
- if(!reconnectAfterEdit||!ios||!want||!canListen())return;
- reattach('履歴の編集から復帰');
+ if(!checkAfterEdit||!ios||!canListen())return;
+ // 編集によるキーボード開閉はアプリ切替ではない。進行中の認識と結果位置を維持する。
+ blurredAt=null;
+ if(!returning){
+  clearTimeout(editTimer);
+  editTimer=setTimeout(()=>{
+   if(canListen()&&!returning){editHelp=true;updateOptions();}
+  },4000);
+ }
 }
 function resetHistoryPanel(){
  endEdit();
@@ -693,6 +724,7 @@ function resetHistoryPanel(){
  feedback();historyControls();
 }
 function forgetHistory(){
+ closeDictation();
  keyboardUsed=false;endEdit();$('includeTime').checked=false;
  if($('handCopy').open)dismiss($('handCopy'));
  if(historyView.open)dismiss(historyView);
@@ -786,7 +818,7 @@ function paint(){
  const act=blocked?'reload':closing?'closing':want?'stop':problem?.fatal?'help':problem?'resume':'start';
  const [word,icon]=({start:['開始','mic'],stop:['停止','stop'],resume:['聞き取りを再開','restart'],closing:['停止処理中','stop'],help:['使い方を見る','alert'],reload:['画面を読み直す','restart']})[act];
  $('action').dataset.action=act;
- if(!returning||!want||mode!=='wait'&&mode!=='hearing')$('reconnect').hidden=true;
+ updateOptions();
  $('action').disabled=act==='closing';
  $('actionText').textContent=word;
  $('actionIcon').setAttribute('href','#i-'+icon);
@@ -830,7 +862,7 @@ function diagnostics(){
  '\n消灯防止　'+(want?wakeInfo:'オフ')+
  '\n開始から　'+Math.floor(secs/60)+'分'+secs%60+'秒　／　再試行 '+Math.max(0,runs-1)+'回'+
  (lastReason?'\n直近の中断　'+lastReason:'')+
- '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.4';
+ '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.5';
 }
 function help(){
  hideSample();diagnostics();
@@ -891,10 +923,54 @@ async function claimWake(){
 }
 // iOSではフォアグラウンドに戻った直後の認識サービス起動と音声入力開始を区別する。
 let returning=false, restartAfter=0, blurredAt=null, refreshDone=false, audioSeen=false;
-let inputCheckFrom=null,hasLaunched=false;
+let inputCheckFrom=null,hasLaunched=false,editHelp=false,returnHelp=false,editTimer=0;
+const dict=$('dictation'),dictText=$('dictText');
+let typedAt=null;
+function updateOptions(){
+ const ready=ios&&want&&active?.started&&!active.ending&&visible()&&(mode==='wait'||mode==='hearing');
+ const offer=ready&&(editHelp||returnHelp);
+ $('reconnect').hidden=!offer;
+ $('keyboardMode').hidden=!(offer||(ios&&!want&&!active&&!blocked&&(hasLaunched||problem&&!problem.fatal)));
+ if(dict.open)dictState();
+}
+function dictState(){
+ const waiting=!!active||want||blocked;
+ dictText.disabled=waiting;
+ $('dictSave').disabled=waiting||!dictText.value.trim();
+ $('dictHint').textContent=blocked?'マイクの終了を確認できません。キャンセルして履歴を確認してください。':
+  waiting?'聞き取りを止めています。':'入力欄をタップし、キーボードのマイクを押して話してください。';
+}
+function resetDictation(){
+ dictText.value='';typedAt=null;dictText.disabled=true;$('dictSave').disabled=true;
+}
+function closeDictation(){
+ dictText.blur();
+ if(dict.open)dismiss(dict);
+ resetDictation();
+}
+$('keyboardMode').addEventListener('click',()=>{
+ if(!ios||blocked||dict.open)return;
+ resetDictation();
+ if(want)stopAll();
+ openModal(dict);dictState();
+ if(!dictText.disabled)dictText.focus();
+});
+dictText.addEventListener('input',()=>{
+ if(dictText.value.trim())typedAt??=Date.now();else typedAt=null;
+ $('dictSave').disabled=!!active||want||blocked||typedAt===null;
+});
+$('dictCancel').addEventListener('click',closeDictation);
+dict.addEventListener('close',()=>{if(!dict.open)resetDictation();});
+$('dictSave').addEventListener('click',()=>{
+ const text=dictText.value.trim();
+ if(!dict.open||!text||active||want||blocked)return;
+ saveTurn(text,false,false,typedAt);
+ previous=transcript;transcript=text;draft='';provisional=false;
+ problem=null;closeDictation();caption();display('idle');
+});
 function clearReturn(){
  returning=false;restartAfter=0;blurredAt=null;refreshDone=false;inputCheckFrom=null;
- $('reconnect').hidden=true;
+ clearTimeout(editTimer);editTimer=0;editHelp=false;returnHelp=false;updateOptions();
 }
 function beginReturn(reason){
  clearReturn();returning=true;restartAfter=Date.now()+950;
@@ -908,11 +984,11 @@ function reattach(reason,manual=false){
  if(active)interrupt('refresh');else arm('retry');
 }
 $('reconnect').addEventListener('click',()=>{
- if(returning)reattach('マイクの再接続',true);
+ if(ios&&(editHelp||returnHelp)&&canListen())reattach('マイクの再接続',true);
 });
 function checkReturn(s){
  if(!returning||!inSession(s)||s.result)return;
- $('reconnect').hidden=false;
+ returnHelp=true;updateOptions();
  // 入力開始が確認できた場合も、復帰直後だけ認識が沈黙するケースに備えて一度だけ更新する。
  if(!refreshDone){
   s.returnTimer=setTimeout(()=>{
@@ -962,7 +1038,7 @@ function speechDone(s){
 function ingest(s,e){
  if(!inSession(s)||!e.results)return;
  hearing(s);
- let pieces='', first=Math.max(0,e.resultIndex??0);
+ let fresh=false,pieces='', first=Math.max(0,e.resultIndex??0);
  const length=e.results.length;
  // 処理済みの確定部分は再度追加しない。修正される途中結果は毎回置き換える。
  for(let i=Math.min(first,s.next);i<length;i++){
@@ -975,6 +1051,7 @@ function ingest(s,e){
   }
   s.next=i+1;
   if(!text)continue;
+  fresh=true;
   const delta=Date.now()-s.finalAt;
   // 一部のAndroidの連続認識では、同じ発言を伸ばしながら確定結果として再送する。
   const extend=android && s.gotFinal && delta<1450 && text.startsWith(transcript) &&
@@ -990,8 +1067,9 @@ function ingest(s,e){
   // 同じ候補の再送は直前欄に重ねない。
   s.overlap=true;
  }else s.overlap=false;
- if(draft||s.gotFinal){
-  s.result=true;failures=0;
+ if(draft||fresh){
+  s.result=true;failures=0;clearTimeout(editTimer);editTimer=0;
+  if(editHelp){editHelp=false;updateOptions();}
   if(returning){clearTimeout(s.returnTimer);clearReturn();}
  }
  caption();
@@ -1020,6 +1098,12 @@ function expectEnd(s,immediate){
  if(ios&&(s.forced==='suspend'||(returning&&s.forced==='refresh'))){
   // バックグラウンド中の中断が完了しなければ、通常終了も要求する。endを受けるまでは起動しない。
   s.stopTimer=setTimeout(()=>{if(active===s&&s.ending)try{s.r.stop();}catch(e){}},1500);
+ }
+ if(ios&&immediate&&s.started&&s.forced==='stop'&&visible()&&!s.error){
+  // 明示的な停止では通常終了を優先し、応答がない場合だけ中断する。
+  s.endTimer=setTimeout(()=>abortSession(s),1200);
+  try{s.r.stop();}catch(e){abortSession(s);}
+  return;
  }
  if(immediate)abortSession(s);
  else s.endTimer=setTimeout(()=>abortSession(s),1200);
@@ -1141,6 +1225,7 @@ function tick(){
  if(!active){if(!nextStart)arm('retry');return;}
  const s=active;
  if(s.ending)return;
+ if(ios&&historyView.open&&keyboardUsed&&now-s.activity<90000)return;
  if(ios&&gap>6500&&s.started&&now-s.activity>5000){
   reattach('スリープから復帰');return;
  }
@@ -1152,7 +1237,7 @@ function tick(){
  }
 }
 function start(){
- if(want||active||blocked)return;
+ if(want||active||blocked||dict.open)return;
  if(problem?.fatal){help();return;}
  const retrying=!!problem;
  hideSample();
@@ -1208,12 +1293,12 @@ window.addEventListener('online',syncAvailability);
 window.addEventListener('offline',syncAvailability);
 // 一部の切り替えではvisibilitychangeの代わりにblurとfocusだけが届く。
 window.addEventListener('blur',()=>{
- if(ios&&want&&visible()&&active?.started&&!active.ending)blurredAt=Date.now();
+ if(ios&&want&&visible()&&active?.started&&!active.ending&&!historyView.open&&!editor.open)blurredAt=Date.now();
 });
 window.addEventListener('focus',()=>{
  const left=blurredAt;blurredAt=null;
  syncAvailability();
- if(ios&&left!==null&&Date.now()-left>1100&&active?.started&&!active.ending&&
+ if(ios&&!historyView.open&&!editor.open&&left!==null&&Date.now()-left>1100&&active?.started&&!active.ending&&
     active.began<=left&&active.activity<=left&&canListen())reattach('画面の操作に復帰');
 });
 applyPrefs();
