@@ -261,6 +261,36 @@ dialog h2{font-size:1.4rem}
  #historyFilters .icon,#historyTitle .icon{display:none}
  #pickBar{font-size:.88rem}#pickBar button{padding-inline:2px}
 }
+/* 履歴の修正と時刻付きコピー */
+.entry .rowTools{display:flex;flex:none;align-items:center;flex-direction:column;justify-content:center;padding:2px 0;gap:1px}
+.entry .star{margin:0;min-height:44px}
+.entry .editTurn{color:var(--accent);background:transparent;border:1px solid var(--line);border-radius:9px;font-size:1rem;min-width:54px}
+#timeLabel{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-weight:700;white-space:nowrap;font-size:1.04rem;padding:0 6px;cursor:pointer;touch-action:manipulation}
+#includeTime{margin:0;width:24px;height:24px;accent-color:var(--blue)}
+#historyActions{align-items:stretch}
+#historyActions #shareEntries{flex:1!important}
+#editDialog{max-width:min(95vw,600px);padding:16px;max-height:91dvh;overflow:auto}
+#editTitle{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px}
+#editClock{font-size:1.1rem;color:var(--soft);font-variant-numeric:tabular-nums}
+#editArea{width:100%;display:block;font:inherit;font-size:clamp(22px,calc(var(--size)*.56),34px);line-height:1.45;padding:10px;color:var(--ink);background:var(--bg);border:2px solid var(--accent);border-radius:10px;height:clamp(100px,25dvh,280px);resize:vertical}
+#editBar{display:flex;gap:10px;margin-top:14px}
+#editBar button{font-size:1.16rem;border-radius:11px;min-height:52px;flex:1}
+#cancelEdit{border:1px solid var(--line)}
+#saveEdit{background:var(--blue);color:white}
+@media(max-width:399px),(max-height:510px) and (min-width:510px){
+ #historyActions{gap:6px}#historyActions button{gap:3px;font-size:1rem}
+ #timeLabel{font-size:.96rem;padding:0 2px;gap:4px}
+ #historyActions .icon{width:1.1em}
+}
+@media(max-height:510px) and (min-width:510px){
+ #historyActions{flex:1.9}
+ .entry .rowTools{flex-direction:row;gap:6px}
+ #editDialog{padding:10px 14px}#editTitle{margin-bottom:5px}#editBar{margin-top:7px}
+ #editBar button{min-height:46px}
+}
+@media(max-width:335px),(max-height:510px) and (min-width:510px) and (max-width:565px){
+ #historyActions .icon{display:none}
+}
 </style>
 </head>
 <body>
@@ -336,9 +366,18 @@ dialog h2{font-size:1.4rem}
  <div id="historyFoot">
   <p id="historyMsg" role="status"></p>
   <div id="historyActions">
+   <label id="timeLabel"><input type="checkbox" id="includeTime" autocomplete="off" aria-label="コピーと共有に発言時刻を付ける">時刻付き</label>
    <button type="button" id="copyEntries" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h1"/><rect x="8" y="7" width="13" height="15" rx="2"/></svg>コピー</button>
    <button type="button" id="shareEntries" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>共有</button>
   </div>
+ </div>
+</dialog>
+<dialog id="editDialog" aria-labelledby="editTitle">
+ <h2 id="editTitle">発言を編集<span id="editClock"></span></h2>
+ <textarea id="editArea" autocomplete="off" spellcheck="false" aria-label="発言の文章" autofocus></textarea>
+ <div id="editBar">
+  <button type="button" id="cancelEdit">キャンセル</button>
+  <button type="button" id="saveEdit">保存</button>
  </div>
 </dialog>
 <dialog id="handCopy" aria-labelledby="handTitle">
@@ -355,8 +394,12 @@ dialog h2{font-size:1.4rem}
   <h3>履歴とお気に入り</h3>
   <p>「履歴」でこれまでの発言を読み返せます。新しい発言は下に追加されます。右の<b>☆</b>を押すと「お気に入り」に入り、もう一度押すと外れます。</p>
   <p>聞き取り中に履歴を開いても認識は続きます。認識が終わる前に途切れた発言には「未確定」と表示します。</p>
+  <h3>発言を直す</h3>
+  <p>発言の右の「編集」を押し、文章を直して「保存」を押します。履歴とお気に入りの両方に反映されます。修正前の時刻と選択状態は変わりません。</p>
   <h3>コピーとLINEへの共有</h3>
-  <p>発言を押すと複数選べます。<b>「コピー」</b>で選んだ本文を会話順にまとめます。<b>「共有」</b>を押すと、スマホでLINEなどの送り先を選べます。送信前に内容と宛先を確認してください。</p>
+  <p>「時刻付き」をオンにしてコピーすると、ExcelのA1に貼り付けたとき、A列に時刻、B列に文章が入ります。本文中の改行やタブは空白にまとめます。共有では時刻の後ろに空白を入れます。オフならどちらも本文だけです。</p>
+  <p>時刻は端末の時計による目安です。発話開始を検出できない場合は、最初の認識結果を受け取った時刻を使います。</p>
+  <p>発言を押すと複数選べます。<b>「コピー」</b>で選んだ発言を会話順にまとめます。<b>「共有」</b>を押すと、スマホでLINEなどの送り先を選べます。送信前に内容と宛先を確認してください。</p>
   <p>共有先にLINEがない場合は、コピーしてLINEのトークに貼り付けてください。履歴を閉じると選択は解除されます。</p>
   <h3>しばらく話さないとき</h3>
   <p>この画面を開いたままにしてください。「待機中」は声を待っています。無音で認識が切れると自動で再開を試みます。「再開中」の短い間は、声を拾えないことがあります。</p>
@@ -484,8 +527,9 @@ function saveTurn(text,correct=false,partial=false){
  if(!text)return;
  let item=correct&&records[records.length-1];
  const viewing=historyView.open;
- const follow=viewing&&!selected.size&&historyList.scrollHeight-historyList.clientHeight-historyList.scrollTop<32;
+ const follow=viewing&&!editing&&!selected.size&&historyList.scrollHeight-historyList.clientHeight-historyList.scrollTop<32;
  if(item){
+  if(item.edited)return; // 音声認識の遅れた訂正で手直しを上書きしない。
   item.text=text;item.partial=partial;
   const row=shownRows.get(item);
   if(row){
@@ -495,7 +539,7 @@ function saveTurn(text,correct=false,partial=false){
    }
   }
  }else{
-  const t=new Date();
+  const t=new Date(active?.turnStart??Date.now());
   const time=n=>String(n).padStart(2,'0');
   item={text,partial,star:false,clock:time(t.getHours())+':'+time(t.getMinutes())+':'+time(t.getSeconds())};
   records.push(item);
@@ -509,7 +553,8 @@ function saveTurn(text,correct=false,partial=false){
 function feedback(msg=''){
  const out=$('historyMsg');
  out.dataset.feedback=msg?'1':'0';
- out.textContent=msg||(selected.size?'「共有」でLINEなどを選べます。':'履歴とお気に入りは再読み込みで消えます。');
+ const hint=$('includeTime').checked?'Excelに貼付　時刻｜文章':'「共有」でLINEなどを選べます。';
+ out.textContent=msg||(selected.size?hint:'履歴とお気に入りは再読み込みで消えます。');
 }
 function markSelected(row,yes){
  row.box.checked=yes;row.el.dataset.picked=yes?'1':'0';
@@ -519,7 +564,7 @@ function setStar(item,row){
  row.star.setAttribute('aria-label',item.clock+' '+(item.star?'お気に入りから外す':'お気に入りに追加'));
 }
 function renderEntry(item,row){
- row.time.textContent=item.clock+(item.partial?'　未確定':'');
+ row.time.textContent=item.clock+(item.edited?'　編集済み':item.partial?'　未確定':'');
  row.copy.textContent=item.text;
 }
 function makeRow(item){
@@ -531,7 +576,11 @@ function makeRow(item){
  const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg'),use=document.createElementNS(svgNS,'use');
  svg.setAttribute('class','icon');svg.setAttribute('aria-hidden','true');use.setAttribute('href','#i-star');
  svg.append(use);star.append(svg);
- detail.append(time,copy);label.append(box,detail);el.append(label,star);
+ const tools=element('div','rowTools'),edit=element('button','editTurn');
+ edit.type='button';edit.textContent='編集';edit.setAttribute('aria-label',item.clock+' の発言を編集');
+ edit.addEventListener('click',()=>openEdit(item));
+ tools.append(star,edit);
+ detail.append(time,copy);label.append(box,detail);el.append(label,tools);
  markSelected(row,selected.has(item));setStar(item,row);renderEntry(item,row);
  box.addEventListener('change',()=>{
   if(box.checked)selected.add(item);else selected.delete(item);
@@ -591,12 +640,42 @@ function openModal(dialog){
 function dismiss(dialog){
  if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');
 }
+const editor=$('editDialog'),field=$('editArea');
+let editing=null;
+function clearEdit(){
+ editing=null;field.value='';$('editClock').textContent='';
+}
+function openEdit(item){
+ editing=item;field.value=item.text;$('editClock').textContent=item.clock;
+ $('saveEdit').disabled=false;openModal(editor);field.focus();
+}
+function endEdit(){
+ if(editor.open)dismiss(editor);
+ clearEdit();
+}
+$('cancelEdit').addEventListener('click',endEdit);
+editor.addEventListener('close',()=>{if(!editor.open)clearEdit();});
+field.addEventListener('input',()=>{$('saveEdit').disabled=!field.value.trim();});
+$('saveEdit').addEventListener('click',()=>{
+ const text=field.value.trim();
+ if(!editing||!text)return;
+ const row=shownRows.get(editing);
+ if(row&&editing.text!==text){
+  editing.text=text;editing.partial=false;editing.edited=true;
+  renderEntry(editing,row);
+ }
+ endEdit();feedback();
+});
+$('includeTime').checked=false;
+$('includeTime').addEventListener('change',()=>feedback());
 function resetHistoryPanel(){
+ endEdit();
  ++actionEpoch;busy=false;selected.clear();shownRows.clear();
  historyList.replaceChildren();$('copyArea').value='';
  feedback();historyControls();
 }
 function forgetHistory(){
+ endEdit();$('includeTime').checked=false;
  if($('handCopy').open)dismiss($('handCopy'));
  if(historyView.open)dismiss(historyView);
  records.length=0;starCount=0;resetHistoryPanel();
@@ -617,9 +696,17 @@ function manualCopy(text){
  const area=$('copyArea');area.value=text;openModal($('handCopy'));
  area.focus();area.select();area.setSelectionRange(0,text.length);
 }
+function exportLine(item,share){
+ if(!$('includeTime').checked)return item.text;
+ if(share)return item.clock+'　'+item.text;
+ // 表計算への貼り付けでは発言1件を必ず1行2列に収める。
+ let cell=item.text.replace(/[\t\r\n\u2028\u2029]+/g,' ');
+ if(/^[\s\u0000-\u001f]*[=+@＝＋＠"\-－]/u.test(cell))cell="'"+cell;
+ return item.clock+'\t'+cell;
+}
 async function exportEntries(share){
  if(busy||!selected.size)return;
- const lines=records.filter(item=>selected.has(item)&&fitsFilter(item)).map(item=>item.text);
+ const lines=records.filter(item=>selected.has(item)&&fitsFilter(item)).map(item=>exportLine(item,share));
  if(!lines.length)return;
  const text=lines.join('\n'),epoch=++actionEpoch;
  busy=true;historyControls();
@@ -723,7 +810,7 @@ function diagnostics(){
  '\n消灯防止　'+(want?wakeInfo:'オフ')+
  '\n開始から　'+Math.floor(secs/60)+'分'+secs%60+'秒　／　再試行 '+Math.max(0,runs-1)+'回'+
  (lastReason?'\n直近の中断　'+lastReason:'')+
- '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.1';
+ '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.2';
 }
 function help(){
  hideSample();diagnostics();
@@ -831,11 +918,12 @@ function ingest(s,e){
   // 一部のAndroidの連続認識では、同じ発言を伸ばしながら確定結果として再送する。
   const extend=android && s.gotFinal && delta<1450 && text.startsWith(transcript) &&
     (text===transcript ? delta<380 : !/[。！？!?]$/.test(transcript));
-  saveTurn(text,extend);
+  saveTurn(text,extend);s.turnStart=null;
   if(!extend) previous=transcript;
   transcript=text;provisional=false;
   s.gotFinal=true;s.finalAt=Date.now();
  }
+ if(pieces)s.turnStart??=Date.now();
  draft=pieces.slice(-1800);
  if(draft&&android&&s.gotFinal&&Date.now()-s.finalAt<1450&&draft.startsWith(transcript)){
   // 同じ候補の再送は直前欄に重ねない。
@@ -935,7 +1023,7 @@ function launch(){
  const s={r:rec,began:Date.now(),started:false,ending:false,activity:Date.now(),next:0,finalAt:0,error:'',forced:'',result:false,gotFinal:false};
  active=s;runs++;
  rec.onstart=rec.onaudiostart=()=>listening(s);
- rec.onspeechstart=()=>hearing(s);
+ rec.onspeechstart=()=>{if(inSession(s)&&!draft)s.turnStart??=Date.now();hearing(s);};
  rec.onspeechend=()=>speechDone(s);
  rec.onresult=e=>ingest(s,e);
  rec.onnomatch=()=>{if(inSession(s)){s.activity=Date.now();speechDone(s);}};
