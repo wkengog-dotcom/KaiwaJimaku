@@ -407,6 +407,8 @@ dialog h2{font-size:1.4rem}
   <h3>しばらく話さないとき</h3>
   <p>この画面を開いたままにしてください。「待機中」は声を待っています。無音で認識が切れると自動で再開を試みます。「再開中」の短い間は、声を拾えないことがあります。</p>
   <p><b>「消灯防止中」</b>の表示がないときは自動で画面が消えることがあります。充電や省電力設定を確認してください。ほかの画面に移ると聞き取りを中断し、戻ると再開を試みます。画面ロック中や通話中の動作は保証されません。</p>
+  <h3>iPhoneで履歴を編集したあと</h3>
+  <p>聞き取り中に編集して履歴を閉じると、音声認識をつなぎ直します。停止していた場合は「開始」を押してください。「入力確認中」と出たら一言話してください。字幕が出ないときは「声を拾わないときは再接続」を押します。編集した履歴は残ります。</p>
   <h3>iPhoneでほかのアプリから戻ったとき</h3>
   <p>「再開中」が消えてから話してください。話しても字幕が変わらなければ「声を拾わないときは再接続」を押します。履歴は残ります。「聞き取りを再開」が出たら押してください。</p>
   <p>それでも復旧しない場合は、必要な履歴を先にコピーしてからページを再読み込みし、「開始」を押してください。</p>
@@ -498,7 +500,7 @@ const labels={
 };
 function setMode(next){
  mode=next;
- const [word,icon]=labels[next];
+ const [word,icon]=returning&&next==='wait'?['入力確認中','mic']:labels[next];
  if($('status').textContent!==word) $('status').textContent=word;
  $('state').dataset.mode=next==='offline'?'retry':next;
  $('stateIcon').setAttribute('href','#i-'+icon);
@@ -647,16 +649,18 @@ function dismiss(dialog){
  if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');
 }
 const editor=$('editDialog'),field=$('editArea');
-let editing=null;
+let editing=null, keyboardUsed=false;
 function clearEdit(){
  editing=null;field.value='';$('editClock').textContent='';
 }
 function openEdit(item){
+ // キーボードの開閉ではアプリ切り替え通知が来ない場合もある。
+ if(ios)keyboardUsed=true;
  editing=item;field.value=item.text;$('editClock').textContent=item.clock;
  $('saveEdit').disabled=false;openModal(editor);field.focus();
 }
 function endEdit(){
- if(editor.open)dismiss(editor);
+ if(editor.open){field.blur();dismiss(editor);}
  clearEdit();
 }
 $('cancelEdit').addEventListener('click',endEdit);
@@ -674,6 +678,14 @@ $('saveEdit').addEventListener('click',()=>{
 });
 $('includeTime').checked=false;
 $('includeTime').addEventListener('change',()=>feedback());
+function leaveHistory(){
+ // closeイベントと閉じるボタンの両方から呼ばれても一度だけ処理する。
+ const reconnectAfterEdit=keyboardUsed;
+ keyboardUsed=false;
+ resetHistoryPanel();
+ if(!reconnectAfterEdit||!ios||!want||!canListen())return;
+ reattach('履歴の編集から復帰');
+}
 function resetHistoryPanel(){
  endEdit();
  ++actionEpoch;busy=false;selected.clear();shownRows.clear();
@@ -681,7 +693,7 @@ function resetHistoryPanel(){
  feedback();historyControls();
 }
 function forgetHistory(){
- endEdit();$('includeTime').checked=false;
+ keyboardUsed=false;endEdit();$('includeTime').checked=false;
  if($('handCopy').open)dismiss($('handCopy'));
  if(historyView.open)dismiss(historyView);
  records.length=0;starCount=0;resetHistoryPanel();
@@ -689,8 +701,8 @@ function forgetHistory(){
 $('openHistory').addEventListener('click',()=>{
  hideSample();openModal(historyView);showEntries(false);
 });
-$('closeHistory').addEventListener('click',()=>{dismiss(historyView);resetHistoryPanel();});
-historyView.addEventListener('close',()=>{if(!historyView.open)resetHistoryPanel();});
+$('closeHistory').addEventListener('click',()=>{dismiss(historyView);leaveHistory();});
+historyView.addEventListener('close',()=>{if(!historyView.open)leaveHistory();});
 $('historyStop').addEventListener('click',()=>{if(want)stopAll();historyControls();});
 $('allEntries').addEventListener('click',()=>{if(starredOnly)showEntries(false);});
 $('onlyFavorites').addEventListener('click',()=>{if(!starredOnly)showEntries(true);});
@@ -796,6 +808,7 @@ function paint(){
     !want?['「開始」を押して','話してください','初回はマイクの使用を','「許可」してください。']:
     preparing?[mode==='retry'?'聞き取りを再開中':'マイクを準備中','',mode==='retry'?'操作は不要です。':'確認が出たら「許可」を押してください。']:
     mode==='hearing'?['聞き取り中です','','話した言葉をここに表示します。']:
+    returning?['一言','話してください','字幕が出るか確認しています。']:
     ['そのまま','話してください','話した言葉をここに表示します。'];
   if($('introTitle').dataset.text!==t.join('|')){
    $('introTitle').dataset.text=t.join('|');
@@ -813,11 +826,11 @@ function display(next){setMode(next);paint();}
 $('erase').addEventListener('click',()=>{if(!want){resetText();paint();}});
 function diagnostics(){
  const secs=Math.floor((want?Date.now()-since:duration)/1000);
- $('diag').textContent='音声認識機能　'+(SR?'あり':'なし')+'　／　'+labels[mode][0]+
+ $('diag').textContent='音声認識機能　'+(SR?'あり':'なし')+'　／　'+$('status').textContent+
  '\n消灯防止　'+(want?wakeInfo:'オフ')+
  '\n開始から　'+Math.floor(secs/60)+'分'+secs%60+'秒　／　再試行 '+Math.max(0,runs-1)+'回'+
  (lastReason?'\n直近の中断　'+lastReason:'')+
- '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.3';
+ '\n文字の大きさ　'+(level+1)+' / '+sizes.length+'　　会話字幕 1.4';
 }
 function help(){
  hideSample();diagnostics();
@@ -878,8 +891,9 @@ async function claimWake(){
 }
 // iOSではフォアグラウンドに戻った直後の認識サービス起動と音声入力開始を区別する。
 let returning=false, restartAfter=0, blurredAt=null, refreshDone=false, audioSeen=false;
+let inputCheckFrom=null,hasLaunched=false;
 function clearReturn(){
- returning=false;restartAfter=0;blurredAt=null;refreshDone=false;
+ returning=false;restartAfter=0;blurredAt=null;refreshDone=false;inputCheckFrom=null;
  $('reconnect').hidden=true;
 }
 function beginReturn(reason){
@@ -924,7 +938,13 @@ function listening(s){
   s.started=true;s.activity=Date.now();
   clearTimeout(s.startTimer);
   display('wait');
-  if(returning)s.returnTimer=setTimeout(()=>checkReturn(s),4000);
+  if(returning){
+   inputCheckFrom??=Date.now();
+   // 短い無音終了が繰り返されても、再接続ボタンの待ち時間をリセットしない。
+   const delay=Math.max(0,4000-(Date.now()-inputCheckFrom));
+   if(delay===0)checkReturn(s);
+   else s.returnTimer=setTimeout(()=>checkReturn(s),delay);
+  }
  }
 }
 function hearing(s){
@@ -970,7 +990,10 @@ function ingest(s,e){
   // 同じ候補の再送は直前欄に重ねない。
   s.overlap=true;
  }else s.overlap=false;
- if(draft||s.gotFinal){s.result=true;failures=0;if(returning){clearTimeout(s.returnTimer);clearReturn();}}
+ if(draft||s.gotFinal){
+  s.result=true;failures=0;
+  if(returning){clearTimeout(s.returnTimer);clearReturn();}
+ }
  caption();
 }
 // 終了待ちの間は同時に次のインスタンスを作らない。
@@ -994,7 +1017,7 @@ function expectEnd(s,immediate){
   blocked=true;
   stopAll({title:'マイクの終了を確認できません',message:ios?'必要な履歴をコピーしてから、画面を読み直して「開始」を押してください。':'画面を読み直して、もう一度「開始」を押してください。'});
  },6500);
- if(ios&&s.forced==='suspend'){
+ if(ios&&(s.forced==='suspend'||(returning&&s.forced==='refresh'))){
   // バックグラウンド中の中断が完了しなければ、通常終了も要求する。endを受けるまでは起動しない。
   s.stopTimer=setTimeout(()=>{if(active===s&&s.ending)try{s.r.stop();}catch(e){}},1500);
  }
@@ -1072,7 +1095,7 @@ function launch(){
   rec=new SR();rec.lang='ja-JP';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
  }catch(e){stopAll(fault('service-not-allowed'));return;}
  const s={r:rec,began:Date.now(),started:false,ending:false,activity:Date.now(),next:0,finalAt:0,error:'',forced:'',result:false,gotFinal:false};
- active=s;runs++;
+ active=s;runs++;hasLaunched=true;
  rec.onstart=()=>{
   // 以前にaudiostartを通知した端末では、復帰時もそれを待つ。発話・認識結果でも確認できる。
   if(!returning||!audioSeen||s.ending)listening(s);
@@ -1136,6 +1159,10 @@ function start(){
  if(!retrying)resetText();
  problem=null;failures=0;runs=0;lastReason='';duration=0;
  since=lastTick=Date.now();want=true;offline=!online();
+ if(ios&&hasLaunched){
+  // 停止→編集→開始も復帰確認の対象。最初の起動はタップ処理内で直ちに行う。
+  beginReturn('聞き取りを再度開始');restartAfter=0;
+ }
  heartbeat=setInterval(tick,2000);
  if(!visible()){display('hidden');return;}
  claimWake();
